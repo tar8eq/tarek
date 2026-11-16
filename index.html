@@ -1,2073 +1,1243 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TAREK - نظام إدارة تذاكر الطيران</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background: #0b1424;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            padding: 20px;
-            color: #fff;
-        }
-
-        .app-wrapper {
-            width: 100%;
-            max-width: 1400px;
-        }
-
-        .top-nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(15px);
-            border-radius: 60px;
-            padding: 10px 30px;
-            margin-bottom: 30px;
-            border: 1px solid rgba(255, 215, 0, 0.15);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .logo h1 {
-            color: #ffd700;
-            font-size: 2rem;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
-        .logo h1 i {
-            margin-left: 10px;
-        }
-        .logo span {
-            color: #7ec8e3;
-            font-size: 0.7rem;
-            display: block;
-            opacity: 0.7;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .nav-links button {
-            background: transparent;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #ccc;
-            padding: 10px 24px;
-            border-radius: 60px;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .nav-links button i {
-            font-size: 1rem;
-        }
-
-        .nav-links button:hover {
-            background: rgba(255, 215, 0, 0.1);
-            border-color: #ffd700;
-            color: #fff;
-            transform: translateY(-2px);
-        }
-
-        .nav-links button.active {
-            background: linear-gradient(135deg, #ffd700, #f0b300);
-            color: #0b1424;
-            border-color: #ffd700;
-            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.3);
-        }
-
-        .page {
-            display: none;
-            animation: fadeUp 0.6s ease;
-        }
-
-        .page.active {
-            display: block;
-        }
-
-        @keyframes fadeUp {
-            0% {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            100% {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(12px);
-            border-radius: 30px;
-            padding: 30px;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
-            margin-bottom: 25px;
-        }
-
-        .card-title {
-            font-size: 1.6rem;
-            font-weight: 600;
-            margin-bottom: 20px;
-            color: #ffd700;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .card-title i {
-            font-size: 1.8rem;
-        }
-
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(8px);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-            animation: fadeIn 0.3s ease;
-        }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        .modal-content {
-            background: linear-gradient(145deg, #1a2a4a, #0f1a30);
-            border-radius: 40px;
-            padding: 40px;
-            max-width: 650px;
-            width: 95%;
-            border: 1px solid rgba(255, 215, 0, 0.15);
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
-            position: relative;
-            max-height: 92vh;
-            overflow-y: auto;
-        }
-
-        .modal-content .close-btn {
-            position: absolute;
-            top: 15px;
-            left: 20px;
-            background: rgba(255, 107, 107, 0.15);
-            border: none;
-            color: #ff6b6b;
-            font-size: 1.4rem;
-            cursor: pointer;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-content .close-btn:hover {
-            background: #ff6b6b;
-            color: #fff;
-            transform: rotate(90deg);
-        }
-
-        .modal-content h2 {
-            color: #ffd700;
-            font-size: 1.8rem;
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .modal-content .form-group {
-            margin-bottom: 18px;
-        }
-
-        .modal-content .form-group label {
-            display: block;
-            color: #ccd6f0;
-            font-weight: 600;
-            margin-bottom: 6px;
-            font-size: 0.9rem;
-        }
-
-        .modal-content .form-group input,
-        .modal-content .form-group select {
-            width: 100%;
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            padding: 14px 20px;
-            color: #fff;
-            font-size: 1rem;
-            outline: none;
-            transition: all 0.3s;
-        }
-
-        .modal-content .form-group input:focus,
-        .modal-content .form-group select:focus {
-            border-color: #ffd700;
-            box-shadow: 0 0 20px rgba(255, 215, 0, 0.08);
-        }
-
-        .modal-content .form-group select option {
-            background: #1a2a4a;
-        }
-
-        .modal-content .btn-submit {
-            width: 100%;
-            padding: 16px;
-            border: none;
-            border-radius: 60px;
-            background: linear-gradient(135deg, #ffd700, #f0b300);
-            color: #0b1424;
-            font-weight: 700;
-            font-size: 1.1rem;
-            cursor: pointer;
-            transition: all 0.3s;
-            margin-top: 10px;
-        }
-
-        .modal-content .btn-submit:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 35px rgba(255, 215, 0, 0.3);
-        }
-
-        .modal-content .btn-submit-secondary {
-            background: linear-gradient(135deg, #4dabf7, #1864ab);
-            color: #fff;
-        }
-
-        .modal-content .btn-submit-secondary:hover {
-            box-shadow: 0 12px 35px rgba(77, 171, 247, 0.3);
-        }
-
-        .refund-summary {
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 16px;
-            padding: 15px;
-            margin: 10px 0;
-            border: 1px solid rgba(255, 215, 0, 0.1);
-        }
-
-        .refund-summary .row {
-            display: flex;
-            justify-content: space-between;
-            padding: 6px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .refund-summary .row:last-child {
-            border-bottom: none;
-        }
-
-        .refund-summary .label {
-            color: #aaa;
-        }
-
-        .refund-summary .value {
-            font-weight: 600;
-        }
-
-        .refund-summary .value.original {
-            color: #ffd700;
-        }
-        .refund-summary .value.net {
-            color: #4dabf7;
-        }
-        .refund-summary .value.difference {
-            color: #ff6b6b;
-        }
-
-        .action-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin: 15px 0;
-        }
-
-        .action-card {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
-            border: 2px solid rgba(255, 255, 255, 0.06);
-            border-radius: 24px;
-            padding: 30px 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .action-card::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255, 215, 0, 0.05), transparent 70%);
-            opacity: 0;
-            transition: opacity 0.6s;
-        }
-
-        .action-card:hover::before {
-            opacity: 1;
-        }
-
-        .action-card:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
-        }
-
-        .action-card .icon {
-            font-size: 3.2rem;
-            margin-bottom: 12px;
-            display: block;
-        }
-
-        .action-card .label {
-            font-weight: 700;
-            font-size: 1.2rem;
-            color: #fff;
-        }
-
-        .action-card .sub {
-            font-size: 0.8rem;
-            color: #aaa;
-            margin-top: 5px;
-        }
-
-        .action-card.ticket {
-            border-color: rgba(255, 215, 0, 0.2);
-        }
-        .action-card.ticket .icon {
-            color: #ffd700;
-        }
-        .action-card.ticket:hover {
-            border-color: #ffd700;
-            background: rgba(255, 215, 0, 0.05);
-            box-shadow: 0 15px 40px rgba(255, 215, 0, 0.1);
-        }
-
-        .action-card.fine {
-            border-color: rgba(255, 107, 107, 0.2);
-        }
-        .action-card.fine .icon {
-            color: #ff6b6b;
-        }
-        .action-card.fine:hover {
-            border-color: #ff6b6b;
-            background: rgba(255, 107, 107, 0.05);
-            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.1);
-        }
-
-        .action-card.refund {
-            border-color: rgba(77, 171, 247, 0.2);
-        }
-        .action-card.refund .icon {
-            color: #4dabf7;
-        }
-        .action-card.refund:hover {
-            border-color: #4dabf7;
-            background: rgba(77, 171, 247, 0.05);
-            box-shadow: 0 15px 40px rgba(77, 171, 247, 0.1);
-        }
-
-        .action-card.payment {
-            border-color: rgba(81, 207, 102, 0.2);
-        }
-        .action-card.payment .icon {
-            color: #51cf66;
-        }
-        .action-card.payment:hover {
-            border-color: #51cf66;
-            background: rgba(81, 207, 102, 0.05);
-            box-shadow: 0 15px 40px rgba(81, 207, 102, 0.1);
-        }
-
-        .companies-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-            gap: 20px;
-            margin-top: 15px;
-        }
-
-        .company-card {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
-            border-radius: 24px;
-            padding: 25px 20px;
-            text-align: center;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            cursor: default;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .company-card::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255, 215, 0, 0.05), transparent 70%);
-            opacity: 0;
-            transition: opacity 0.6s;
-        }
-
-        .company-card:hover::before {
-            opacity: 1;
-        }
-
-        .company-card:hover {
-            transform: translateY(-8px) scale(1.02);
-            border-color: rgba(255, 215, 0, 0.3);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-        }
-
-        .company-card .icon {
-            font-size: 3rem;
-            color: #ffd700;
-            margin-bottom: 10px;
-            display: block;
-        }
-
-        .company-card .name {
-            font-size: 1.2rem;
-            font-weight: 600;
-            color: #fff;
-        }
-
-        .company-card .balance-info {
-            font-size: 0.8rem;
-            margin-top: 8px;
-            padding: 8px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 12px;
-        }
-
-        .company-card .balance-info .debit {
-            color: #ff6b6b;
-        }
-        .company-card .balance-info .credit {
-            color: #51cf66;
-        }
-
-        .company-card .del-btn {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            background: rgba(255, 107, 107, 0.2);
-            border: none;
-            color: #ff6b6b;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-size: 0.9rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .company-card .del-btn:hover {
-            background: #ff6b6b;
-            color: #fff;
-            transform: scale(1.1);
-        }
-
-        .btn-add-company {
-            background: linear-gradient(135deg, rgba(255, 215, 0, 0.15), rgba(255, 215, 0, 0.05));
-            border: 2px dashed rgba(255, 215, 0, 0.3);
-            border-radius: 24px;
-            padding: 25px 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.4s;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            min-height: 180px;
-        }
-
-        .btn-add-company:hover {
-            border-color: #ffd700;
-            background: rgba(255, 215, 0, 0.1);
-            transform: translateY(-5px);
-            box-shadow: 0 15px 40px rgba(255, 215, 0, 0.1);
-        }
-
-        .btn-add-company i {
-            font-size: 3rem;
-            color: #ffd700;
-        }
-
-        .btn-add-company span {
-            color: #ffd700;
-            font-weight: 600;
-            font-size: 1.1rem;
-        }
-
-        .table-wrap {
-            overflow-x: auto;
-            margin-top: 20px;
-            border-radius: 20px;
-            background: rgba(0, 0, 0, 0.2);
-            padding: 5px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.85rem;
-            min-width: 1100px;
-        }
-
-        thead {
-            background: rgba(255, 215, 0, 0.08);
-        }
-
-        th {
-            padding: 14px 12px;
-            text-align: right;
-            color: #ffd700;
-            font-weight: 600;
-            border-bottom: 2px solid rgba(255, 215, 0, 0.12);
-        }
-
-        td {
-            padding: 12px 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-            color: #e0e8f5;
-        }
-
-        tr:hover td {
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        .badge {
-            padding: 4px 16px;
-            border-radius: 60px;
-            font-size: 0.7rem;
-            font-weight: 700;
-            display: inline-block;
-        }
-
-        .badge-issue {
-            background: rgba(255, 215, 0, 0.2);
-            color: #ffd700;
-        }
-        .badge-fine {
-            background: rgba(255, 107, 107, 0.2);
-            color: #ff6b6b;
-        }
-        .badge-refund {
-            background: rgba(77, 171, 247, 0.2);
-            color: #4dabf7;
-        }
-        .badge-payment {
-            background: rgba(81, 207, 102, 0.2);
-            color: #51cf66;
-        }
-
-        .currency-badge {
-            padding: 2px 12px;
-            border-radius: 40px;
-            font-size: 0.65rem;
-            font-weight: 600;
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.08);
-            color: #aaa;
-        }
-
-        .action-btns {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .action-btns .btn-sm {
-            padding: 5px 14px;
-            font-size: 0.7rem;
-            border-radius: 40px;
-            border: none;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-
-        .btn-edit {
-            background: #4dabf7;
-            color: #fff;
-        }
-        .btn-edit:hover {
-            background: #339af0;
-            transform: scale(1.05);
-        }
-
-        .btn-del {
-            background: #ff6b6b;
-            color: #fff;
-        }
-        .btn-del:hover {
-            background: #e03131;
-            transform: scale(1.05);
-        }
-
-        .btn-refund {
-            background: #ffd700;
-            color: #0b1424;
-        }
-        .btn-refund:hover {
-            background: #f0b300;
-            transform: scale(1.05);
-        }
-
-        .btn-refund:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-            transform: none !important;
-        }
-
-        .filter-bar {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            margin-bottom: 15px;
-        }
-
-        .filter-bar select,
-        .filter-bar input {
-            background: rgba(0, 0, 0, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 40px;
-            padding: 10px 20px;
-            color: #fff;
-            outline: none;
-            font-size: 0.9rem;
-        }
-
-        .filter-bar select:focus,
-        .filter-bar input:focus {
-            border-color: #ffd700;
-        }
-
-        .btn {
-            padding: 12px 28px;
-            border: none;
-            border-radius: 60px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.95rem;
-        }
-
-        .btn-success {
-            background: linear-gradient(135deg, #51cf66, #2b8a3e);
-            color: #fff;
-            box-shadow: 0 8px 25px rgba(81, 207, 102, 0.25);
-        }
-        .btn-success:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 35px rgba(81, 207, 102, 0.4);
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 2px solid rgba(255, 255, 255, 0.15);
-            color: #ccc;
-        }
-        .btn-outline:hover {
-            border-color: #ffd700;
-            color: #fff;
-            transform: translateY(-2px);
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            left: 30px;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(10px);
-            padding: 16px 28px;
-            border-radius: 60px;
-            border-left: 5px solid #ffd700;
-            color: #fff;
-            font-weight: 500;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-            transform: translateX(-120%);
-            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            z-index: 999;
-        }
-
-        .toast.show {
-            transform: translateX(0);
-        }
-
-        @media print {
-            body {
-                background: #fff !important;
-                padding: 10px;
-            }
-            .top-nav,
-            .filter-bar,
-            .btn-group,
-            .action-btns,
-            .print-btn-group,
-            .no-print,
-            .modal-overlay,
-            .action-grid {
-                display: none !important;
-            }
-            .page {
-                display: block !important;
-            }
-            .page:not(.active) {
-                display: none !important;
-            }
-            #page-print {
-                display: block !important;
-            }
-            .card {
-                background: #fff !important;
-                border: 1px solid #ddd !important;
-                box-shadow: none !important;
-                padding: 15px;
-            }
-            .card-title {
-                color: #0b1424 !important;
-            }
-            table {
-                font-size: 0.7rem;
-                min-width: 100%;
-            }
-            th {
-                color: #0b1424 !important;
-                border-bottom-color: #999 !important;
-            }
-            td {
-                color: #222 !important;
-            }
-            .badge {
-                border: 1px solid #333;
-            }
-            .badge-issue {
-                background: #fff3cd !important;
-                color: #856404 !important;
-            }
-            .badge-fine {
-                background: #f8d7da !important;
-                color: #721c24 !important;
-            }
-            .badge-refund {
-                background: #d1ecf1 !important;
-                color: #0c5460 !important;
-            }
-            .badge-payment {
-                background: #d4edda !important;
-                color: #155724 !important;
-            }
-            .print-controls {
-                display: none !important;
-            }
-            .currency-section {
-                margin-bottom: 20px;
-                border: 1px solid #ddd !important;
-                border-radius: 10px;
-                padding: 15px;
-            }
-            .currency-section h3 {
-                color: #0b1424 !important;
-                border-bottom: 2px solid #ddd;
-                padding-bottom: 8px;
-            }
-            .summary-footer {
-                margin-top: 20px;
-                border-top: 2px solid #ddd;
-                padding-top: 15px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .top-nav {
-                flex-direction: column;
-                align-items: stretch;
-                border-radius: 30px;
-                padding: 15px 20px;
-            }
-            .nav-links {
-                justify-content: center;
-            }
-            .nav-links button {
-                font-size: 0.8rem;
-                padding: 8px 16px;
-            }
-            .card {
-                padding: 20px;
-            }
-            .modal-content {
-                padding: 25px;
-            }
-            .action-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            table {
-                font-size: 0.7rem;
-                min-width: 900px;
-            }
-            th,
-            td {
-                padding: 8px 6px;
-            }
-            .action-btns .btn-sm {
-                padding: 3px 10px;
-                font-size: 0.6rem;
-            }
-        }
-
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.02);
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #ffd700;
-            border-radius: 10px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAREK PRO — نظام إدارة تذاكر الطيران</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0f1e;
+  --bg2:#111a2e;
+  --panel:rgba(255,255,255,.05);
+  --panel2:rgba(255,255,255,.02);
+  --border:rgba(255,255,255,.09);
+  --gold:#ffc93c;
+  --gold2:#e8a800;
+  --cyan:#22d3ee;
+  --blue:#4dabf7;
+  --green:#51cf66;
+  --red:#ff6b6b;
+  --purple:#a78bfa;
+  --text:#eef2fb;
+  --muted:#8a98b8;
+  --shadow:0 20px 60px rgba(0,0,0,.5);
+  --radius:24px;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo','Segoe UI',Tahoma,sans-serif}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(1200px 600px at 90% -10%,rgba(255,201,60,.12),transparent 55%),
+    radial-gradient(900px 500px at -10% 110%,rgba(34,211,238,.10),transparent 55%),
+    radial-gradient(700px 400px at 50% 50%,rgba(167,139,250,.06),transparent 60%),
+    linear-gradient(160deg,var(--bg),var(--bg2));
+  min-height:100vh;color:var(--text);padding:20px;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);
+  background-size:28px 28px;opacity:.5;
+}
+.app{position:relative;z-index:1;max-width:1440px;margin:0 auto}
+
+/* ============ TOP BAR ============ */
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:26px;
+  padding:14px 26px;margin-bottom:24px;box-shadow:var(--shadow);
+  position:sticky;top:12px;z-index:100;transition:all .3s;
+}
+.brand{display:flex;align-items:center;gap:14px}
+.brand-icon{
+  width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;font-size:1.4rem;
+  box-shadow:0 8px 24px rgba(255,201,60,.35);animation:floatIcon 3.5s ease-in-out infinite;
+}
+@keyframes floatIcon{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-5deg)}}
+.brand h1{
+  font-size:1.5rem;font-weight:800;letter-spacing:.5px;
+  background:linear-gradient(135deg,var(--gold),#fff3c4,var(--gold2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.brand span{font-size:.68rem;color:var(--muted);letter-spacing:.6px;display:block}
+.nav{display:flex;gap:6px;flex-wrap:wrap;background:rgba(0,0,0,.25);padding:5px;border-radius:60px;border:1px solid var(--border)}
+.nav button{
+  background:transparent;border:none;color:#b8c3dc;padding:10px 20px;border-radius:60px;
+  font-size:.88rem;font-weight:700;cursor:pointer;transition:all .35s cubic-bezier(.2,.9,.3,1.3);
+  display:flex;align-items:center;gap:7px;font-family:'Cairo',sans-serif;
+}
+.nav button:hover{color:#fff;background:rgba(255,255,255,.06)}
+.nav button.active{
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;
+  box-shadow:0 8px 22px rgba(255,201,60,.3);
+}
+.top-actions{display:flex;gap:8px}
+.icon-btn{
+  width:42px;height:42px;border-radius:14px;border:1px solid var(--border);
+  background:rgba(255,255,255,.04);color:#b8c3dc;cursor:pointer;font-size:1rem;
+  display:flex;align-items:center;justify-content:center;transition:all .3s;
+}
+.icon-btn:hover{background:rgba(255,201,60,.12);color:var(--gold);border-color:rgba(255,201,60,.3);transform:translateY(-2px)}
+
+/* ============ PAGES ============ */
+.page{display:none;animation:pageIn .55s cubic-bezier(.2,.9,.3,1.2)}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+
+/* ============ CARDS ============ */
+.panel{
+  background:linear-gradient(150deg,var(--panel),var(--panel2));
+  backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:var(--radius);
+  padding:26px;box-shadow:var(--shadow);margin-bottom:24px;
+}
+.panel-head{
+  display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;
+}
+.panel-head .ttl{font-size:1.35rem;font-weight:800;color:var(--gold);display:flex;align-items:center;gap:10px}
+.panel-head .ttl i{font-size:1.5rem}
+.panel-head .pill{
+  margin-right:auto;font-size:.75rem;color:var(--muted);font-weight:700;
+  background:rgba(0,0,0,.35);padding:7px 16px;border-radius:40px;border:1px solid var(--border);
+}
+.panel-head .pill b{color:var(--gold);font-size:.85rem}
+
+/* ============ STATS ============ */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.stat{
+  position:relative;overflow:hidden;border-radius:20px;padding:20px;
+  background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.01));
+  border:1px solid var(--border);transition:all .4s;
+}
+.stat:hover{transform:translateY(-4px);border-color:rgba(255,201,60,.3)}
+.stat .ico{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:12px}
+.stat .val{font-size:1.5rem;font-weight:800;color:#fff}
+.stat .lbl{font-size:.75rem;color:var(--muted);margin-top:3px;font-weight:600}
+.s-gold .ico{background:rgba(255,201,60,.15);color:var(--gold)}
+.s-red .ico{background:rgba(255,107,107,.15);color:var(--red)}
+.s-green .ico{background:rgba(81,207,102,.15);color:var(--green)}
+.s-blue .ico{background:rgba(77,171,247,.15);color:var(--blue)}
+
+/* ============ COMPANY CARDS ============ */
+.companies{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.co-card{
+  position:relative;overflow:hidden;border-radius:22px;padding:22px;
+  background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.01));
+  border:1px solid var(--border);transition:all .45s cubic-bezier(.2,.9,.3,1.3);
+}
+.co-card:hover{transform:translateY(-6px);border-color:rgba(255,201,60,.35);box-shadow:0 22px 50px rgba(0,0,0,.4)}
+.co-card .co-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.co-card .co-icon{
+  width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;font-size:1.2rem;flex-shrink:0;
+}
+.co-card .co-name{font-size:1.1rem;font-weight:800;color:#fff;line-height:1.2}
+.co-card .co-meta{font-size:.7rem;color:var(--muted);margin-top:2px}
+.co-card .co-actions{position:absolute;top:14px;left:14px;display:flex;gap:6px}
+.co-card .co-actions button{
+  width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:all .3s;
+}
+.co-card .del-b{background:rgba(255,107,107,.15);color:var(--red)}
+.co-card .del-b:hover{background:var(--red);color:#fff;transform:rotate(90deg)}
+.co-card .bal-table{background:rgba(0,0,0,.3);border-radius:14px;padding:10px;border:1px solid var(--border)}
+.co-card .bal-row{
+  display:flex;justify-content:space-between;align-items:center;padding:6px 0;
+  border-bottom:1px dashed rgba(255,255,255,.06);font-size:.78rem;
+}
+.co-card .bal-row:last-child{border-bottom:none}
+.co-card .bal-row .cur{color:#c3cde6;font-weight:600;display:flex;align-items:center;gap:5px}
+.co-card .bal-row .val{font-weight:700;display:flex;gap:6px;font-size:.72rem}
+.co-card .bal-row .d{color:var(--red)}
+.co-card .bal-row .c{color:var(--green)}
+.co-card .bal-row .b{color:var(--gold)}
+.co-card .empty-bal{font-size:.75rem;color:var(--muted);text-align:center;padding:10px}
+
+/* ============ ADD CARD ============ */
+.add-card{
+  border:2px dashed rgba(255,201,60,.35);border-radius:22px;min-height:200px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  cursor:pointer;transition:all .4s;background:linear-gradient(150deg,rgba(255,201,60,.06),transparent);
+}
+.add-card:hover{border-color:var(--gold);background:rgba(255,201,60,.1);transform:translateY(-5px)}
+.add-card i{font-size:2.6rem;color:var(--gold)}
+.add-card span{color:var(--gold);font-weight:700;font-size:1rem}
+
+/* ============ ACTION CARDS ============ */
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.act{
+  position:relative;overflow:hidden;cursor:pointer;border-radius:20px;padding:24px 16px;
+  text-align:center;border:2px solid var(--border);
+  background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.01));
+  transition:all .45s cubic-bezier(.2,.9,.3,1.3);
+}
+.act:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 22px 45px rgba(0,0,0,.4)}
+.act .ico{font-size:2.4rem;display:block;margin-bottom:10px;transition:transform .4s}
+.act:hover .ico{transform:scale(1.15) rotate(-6deg)}
+.act .lbl{font-weight:800;font-size:1.05rem;color:#fff}
+.act .sub{font-size:.72rem;color:var(--muted);margin-top:4px}
+.act-ticket{border-color:rgba(255,201,60,.25)}
+.act-ticket .ico{color:var(--gold)}
+.act-ticket:hover{border-color:var(--gold);background:rgba(255,201,60,.06)}
+.act-fine{border-color:rgba(255,107,107,.25)}
+.act-fine .ico{color:var(--red)}
+.act-fine:hover{border-color:var(--red);background:rgba(255,107,107,.06)}
+.act-refund{border-color:rgba(77,171,247,.25)}
+.act-refund .ico{color:var(--blue)}
+.act-refund:hover{border-color:var(--blue);background:rgba(77,171,247,.06)}
+.act-payment{border-color:rgba(81,207,102,.25)}
+.act-payment .ico{color:var(--green)}
+.act-payment:hover{border-color:var(--green);background:rgba(81,207,102,.06)}
+
+/* ============ FILTER BAR ============ */
+.filters{
+  display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px;
+  border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--border);margin-bottom:16px;
+}
+.filters select,.filters input{
+  background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:40px;
+  padding:9px 16px;color:#fff;outline:none;font-size:.85rem;font-family:'Cairo',sans-serif;
+  transition:all .3s;
+}
+.filters select:focus,.filters input:focus{border-color:var(--gold);box-shadow:0 0 16px rgba(255,201,60,.15)}
+.filters input{flex:1;min-width:160px}
+
+/* ============ TABLE ============ */
+.tbl-wrap{overflow-x:auto;border-radius:16px;background:rgba(0,0,0,.2);padding:5px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:.8rem;min-width:1050px}
+thead{background:rgba(255,201,60,.08)}
+th{padding:12px 10px;text-align:right;color:var(--gold);font-weight:700;border-bottom:2px solid rgba(255,201,60,.15);white-space:nowrap;font-size:.78rem}
+td{padding:10px;border-bottom:1px solid rgba(255,255,255,.04);color:#dfe7f5;vertical-align:middle}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:rgba(255,201,60,.04)}
+.badge{padding:3px 12px;border-radius:60px;font-size:.65rem;font-weight:700;display:inline-block;white-space:nowrap}
+.b-issue{background:rgba(255,201,60,.18);color:var(--gold)}
+.b-fine{background:rgba(255,107,107,.18);color:var(--red)}
+.b-refund{background:rgba(77,171,247,.18);color:var(--blue)}
+.b-payment{background:rgba(81,207,102,.18);color:var(--green)}
+.cur-badge{padding:2px 10px;border-radius:40px;font-size:.64rem;font-weight:600;background:rgba(255,255,255,.07);color:#a9b5d1;white-space:nowrap}
+.btns{display:flex;gap:5px;flex-wrap:wrap}
+.bsm{padding:5px 10px;font-size:.68rem;border-radius:40px;border:none;cursor:pointer;font-weight:700;transition:all .2s;font-family:'Cairo',sans-serif}
+.be{background:var(--blue);color:#fff}
+.be:hover{background:#339af0;transform:scale(1.08)}
+.bd{background:var(--red);color:#fff}
+.bd:hover{background:#e03131;transform:scale(1.08)}
+.br{background:var(--gold);color:#0a0f1e}
+.br:hover{background:var(--gold2);transform:scale(1.08)}
+
+/* ============ BUTTONS ============ */
+.btn{
+  padding:11px 24px;border:none;border-radius:60px;font-weight:700;cursor:pointer;
+  transition:all .3s;display:inline-flex;align-items:center;gap:7px;font-size:.9rem;
+  font-family:'Cairo',sans-serif;
+}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;box-shadow:0 10px 26px rgba(255,201,60,.25)}
+.btn-gold:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(255,201,60,.4)}
+.btn-green{background:linear-gradient(135deg,var(--green),#2b8a3e);color:#fff;box-shadow:0 10px 26px rgba(81,207,102,.25)}
+.btn-green:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(81,207,102,.4)}
+
+/* ============ MODAL ============ */
+.modal{
+  display:none;position:fixed;inset:0;background:rgba(3,8,18,.78);backdrop-filter:blur(10px);
+  z-index:1000;justify-content:center;align-items:center;padding:18px;
+}
+.modal.active{display:flex;animation:mFade .3s ease}
+@keyframes mFade{from{opacity:0}to{opacity:1}}
+.modal-box{
+  background:linear-gradient(150deg,#131f38,#0b1425);border-radius:24px;padding:32px;width:100%;
+  max-width:600px;border:1px solid rgba(255,201,60,.2);box-shadow:0 30px 70px rgba(0,0,0,.7);
+  position:relative;max-height:92vh;overflow-y:auto;animation:mPop .4s cubic-bezier(.2,.9,.3,1.3);
+}
+@keyframes mPop{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-box::-webkit-scrollbar{width:6px}
+.modal-box::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
+.modal-close{
+  position:absolute;top:14px;left:16px;width:36px;height:36px;border-radius:50%;border:none;
+  background:rgba(255,107,107,.15);color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .3s;font-size:1.1rem;
+}
+.modal-close:hover{background:var(--red);color:#fff;transform:rotate(90deg)}
+.modal-box h2{color:var(--gold);font-size:1.4rem;margin-bottom:20px;display:flex;align-items:center;gap:10px}
+.fg{margin-bottom:15px}
+.fg label{display:block;color:#c3cde6;font-weight:600;margin-bottom:5px;font-size:.83rem}
+.fg input,.fg select{
+  width:100%;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:13px;
+  padding:12px 16px;color:#fff;font-size:.92rem;outline:none;transition:all .3s;
+  font-family:'Cairo',sans-serif;
+}
+.fg input:focus,.fg select:focus{border-color:var(--gold);box-shadow:0 0 18px rgba(255,201,60,.12)}
+.fg select option{background:#131f38;color:#fff}
+.m-submit{
+  width:100%;padding:14px;border:none;border-radius:60px;font-weight:800;font-size:.98rem;cursor:pointer;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;transition:all .3s;margin-top:6px;
+  font-family:'Cairo',sans-serif;
+}
+.m-submit:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(255,201,60,.35)}
+.m-submit.blue{background:linear-gradient(135deg,var(--blue),#1864ab);color:#fff}
+.m-submit.blue:hover{box-shadow:0 14px 34px rgba(77,171,247,.35)}
+
+/* ============ REFUND SUMMARY ============ */
+.ref-sum{background:rgba(0,0,0,.3);border-radius:14px;padding:14px;margin:10px 0;border:1px solid rgba(255,201,60,.12)}
+.ref-sum .r{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.05);font-size:.85rem}
+.ref-sum .r:last-child{border-bottom:none}
+.ref-sum .l{color:var(--muted)}
+.ref-sum .v{font-weight:700}
+.ref-sum .v.orig{color:var(--gold)}
+.ref-sum .v.net{color:var(--blue)}
+.ref-sum .v.diff{color:var(--red)}
+
+/* ============ PRINT PREVIEW ============ */
+.print-ctrl{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:18px;align-items:flex-end}
+.print-ctrl .fg{flex:1;min-width:220px;margin-bottom:0}
+.print-prev{background:#fff;border-radius:16px;padding:5px;color:#222;min-height:200px}
+
+/* ============ FAB ============ */
+.fab{
+  position:fixed;bottom:26px;left:26px;z-index:80;width:60px;height:60px;border-radius:50%;
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;font-size:1.4rem;
+  box-shadow:0 14px 35px rgba(255,201,60,.45);transition:all .35s cubic-bezier(.2,.9,.3,1.3);
+}
+.fab:hover{transform:translateY(-5px) scale(1.08);box-shadow:0 20px 45px rgba(255,201,60,.6)}
+.fab .tip{
+  position:absolute;right:72px;white-space:nowrap;background:#0d1628;color:#fff;
+  padding:8px 16px;border-radius:40px;font-size:.78rem;border:1px solid var(--border);
+  opacity:0;pointer-events:none;transform:translateX(10px);transition:all .3s;font-weight:600;
+}
+.fab:hover .tip{opacity:1;transform:translateX(0)}
+
+/* ============ TOAST ============ */
+.toast{
+  position:fixed;bottom:28px;right:28px;z-index:9999;padding:14px 24px;border-radius:60px;
+  background:rgba(10,16,30,.96);backdrop-filter:blur(12px);border:1px solid var(--border);
+  border-right:5px solid var(--gold);color:#fff;font-weight:600;font-size:.88rem;
+  box-shadow:0 14px 40px rgba(0,0,0,.55);transform:translateX(130%);
+  transition:transform .5s cubic-bezier(.2,.9,.3,1.3);max-width:90vw;
+}
+.toast.show{transform:translateX(0)}
+.toast.success{border-right-color:var(--green)}
+.toast.error{border-right-color:var(--red)}
+.toast.info{border-right-color:var(--blue)}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:rgba(255,255,255,.02)}
+::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:768px){
+  body{padding:12px}
+  .topbar{padding:12px 16px;border-radius:20px;top:8px}
+  .brand h1{font-size:1.2rem}
+  .brand span{display:none}
+  .nav{width:100%;justify-content:center}
+  .nav button{font-size:.75rem;padding:8px 12px}
+  .panel{padding:18px;border-radius:18px}
+  .companies{grid-template-columns:1fr 1fr;gap:12px}
+  .actions{grid-template-columns:1fr 1fr;gap:10px}
+  .fab{width:54px;height:54px;bottom:16px;left:16px;font-size:1.25rem}
+  .modal-box{padding:22px;border-radius:20px}
+  table{font-size:.7rem}
+  th,td{padding:7px 5px}
+  .bsm{padding:4px 8px;font-size:.6rem}
+  .stats{grid-template-columns:1fr 1fr}
+}
+
+/* ============ PRINT ============ */
+@media print{
+  body{background:#fff!important;padding:0;color:#222}
+  body::before{display:none}
+  .topbar,.filters,.actions,.btns,.print-ctrl,.fab,.toast,.modal,.stats,.no-print{display:none!important}
+  .page{display:none!important}
+  #page-print{display:block!important}
+  .panel{background:#fff!important;box-shadow:none!important;border:none!important;padding:0}
+  .panel-head{display:none}
+  .print-prev{background:#fff;padding:0}
+}
+</style>
 </head>
 <body>
 
-    <div class="app-wrapper">
-        <!-- TOP NAV -->
-        <nav class="top-nav">
-            <div class="logo">
-                <h1><i class="fas fa-plane-departure"></i> TAREK</h1>
-                <span>نظام إدارة تذاكر الطيران</span>
-            </div>
-            <div class="nav-links">
-                <button class="active" data-page="page-companies"><i class="fas fa-building"></i> الشركات</button>
-                <button data-page="page-transactions"><i class="fas fa-receipt"></i> المعاملات</button>
-                <button data-page="page-print"><i class="fas fa-print"></i> طباعة كشف</button>
-            </div>
-        </nav>
+<div class="app">
 
-        <!-- TOAST -->
-        <div class="toast" id="toast"></div>
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fas fa-plane-departure"></i></div>
+      <div>
+        <h1>TAREK PRO</h1>
+        <span>نظام إدارة تذاكر الطيران — الإصدار الاحترافي</span>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="active" data-page="page-companies"><i class="fas fa-building"></i> الشركات</button>
+      <button data-page="page-transactions"><i class="fas fa-receipt"></i> المعاملات</button>
+      <button data-page="page-print"><i class="fas fa-print"></i> كشف الحساب</button>
+    </nav>
+    <div class="top-actions">
+      <button class="icon-btn" onclick="exportData()" title="تصدير البيانات"><i class="fas fa-download"></i></button>
+      <button class="icon-btn" onclick="document.getElementById('importFile').click()" title="استيراد البيانات"><i class="fas fa-upload"></i></button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+    </div>
+  </header>
 
-        <!-- PAGE 1: الشركات -->
-        <div class="page active" id="page-companies">
-            <div class="card">
-                <div class="card-title">
-                    <i class="fas fa-building"></i> شركات الطيران
-                    <span style="font-size:0.8rem;color:#aaa;font-weight:400;margin-right:auto;">
-                        <span id="companyCount">0</span> شركة
-                    </span>
-                </div>
-                <div class="companies-grid" id="companiesGrid"></div>
-            </div>
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- PAGE 1: الشركات -->
+  <section class="page active" id="page-companies">
+    <div class="stats" id="statsBar"></div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="ttl"><i class="fas fa-building"></i> شركات الطيران</div>
+        <span class="pill"><b id="coCount">0</b> شركة</span>
+      </div>
+      <div class="companies" id="coGrid"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: المعاملات -->
+  <section class="page" id="page-transactions">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="ttl"><i class="fas fa-bolt"></i> إجراءات سريعة</div>
+      </div>
+      <div class="actions">
+        <div class="act act-ticket" onclick="openTrans('اصدار تذكرة')">
+          <span class="ico"><i class="fas fa-ticket-alt"></i></span>
+          <div class="lbl">تذكرة</div>
+          <div class="sub">إصدار تذكرة جديدة</div>
         </div>
-
-        <!-- PAGE 2: المعاملات -->
-        <div class="page" id="page-transactions">
-            <div class="card">
-                <div class="card-title">
-                    <i class="fas fa-receipt"></i> إدارة المعاملات
-                </div>
-                <div class="action-grid">
-                    <div class="action-card ticket" onclick="openTransactionModal('اصدار تذكرة')">
-                        <span class="icon"><i class="fas fa-ticket-alt"></i></span>
-                        <div class="label">تذكرة</div>
-                        <div class="sub">إصدار تذكرة جديدة</div>
-                    </div>
-                    <div class="action-card fine" onclick="openTransactionModal('غرامة')">
-                        <span class="icon"><i class="fas fa-exclamation-triangle"></i></span>
-                        <div class="label">غرامة</div>
-                        <div class="sub">تسجيل غرامة</div>
-                    </div>
-                    <div class="action-card refund" onclick="openRefundModal()">
-                        <span class="icon"><i class="fas fa-undo-alt"></i></span>
-                        <div class="label">استرجاع</div>
-                        <div class="sub">استرجاع تذكرة</div>
-                    </div>
-                    <div class="action-card payment" onclick="openTransactionModal('تسليم دفعه')">
-                        <span class="icon"><i class="fas fa-hand-holding-usd"></i></span>
-                        <div class="label">تسليم دفعه</div>
-                        <div class="sub">تسديد دفعة</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="card-title" style="font-size:1.2rem;">
-                    <i class="fas fa-list"></i> سجل المعاملات
-                    <span style="font-size:0.8rem;color:#aaa;font-weight:400;margin-right:auto;">
-                        <span id="transCount">0</span> معاملة
-                    </span>
-                </div>
-                <div class="filter-bar">
-                    <select id="filterCompany" onchange="renderTransactions()">
-                        <option value="all">جميع الشركات</option>
-                    </select>
-                    <select id="filterType" onchange="renderTransactions()">
-                        <option value="all">جميع المعاملات</option>
-                        <option value="اصدار تذكرة">تذكرة</option>
-                        <option value="غرامة">غرامة</option>
-                        <option value="استرجاع">استرجاع</option>
-                        <option value="تسليم دفعه">تسليم دفعه</option>
-                    </select>
-                    <select id="filterCurrency" onchange="renderTransactions()">
-                        <option value="all">جميع العملات</option>
-                        <option value="دينار ليبي">دينار ليبي</option>
-                        <option value="دولار">دولار</option>
-                        <option value="يورو">يورو</option>
-                    </select>
-                    <input type="text" id="filterSearch" placeholder="بحث..." oninput="renderTransactions()" />
-                </div>
-                <div class="table-wrap">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>الشركة</th>
-                                <th>المعاملة</th>
-                                <th>العملة</th>
-                                <th>الاسم</th>
-                                <th>الوجهة</th>
-                                <th>المستند</th>
-                                <th>التاريخ</th>
-                                <th>القيمة</th>
-                                <th>ملاحظة</th>
-                                <th>الإجراءات</th>
-                            </tr>
-                        </thead>
-                        <tbody id="transTableBody">
-                            <tr><td colspan="11" style="text-align:center;padding:40px;color:#666;">لا توجد معاملات</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+        <div class="act act-fine" onclick="openTrans('غرامة')">
+          <span class="ico"><i class="fas fa-exclamation-triangle"></i></span>
+          <div class="lbl">غرامة</div>
+          <div class="sub">تسجيل غرامة</div>
         </div>
-
-        <!-- PAGE 3: الطباعة -->
-        <div class="page" id="page-print">
-            <div class="card">
-                <div class="card-title">
-                    <i class="fas fa-print"></i> طباعة كشف حساب
-                </div>
-                <div class="print-controls" style="display:flex;gap:20px;flex-wrap:wrap;margin-bottom:20px;">
-                    <div class="form-group" style="flex:1;min-width:200px;">
-                        <label style="color:#ccd6f0;font-weight:600;display:block;margin-bottom:6px;">اختر الشركة</label>
-                        <select id="printCompanySelect" onchange="preparePrintData()" style="width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px 20px;color:#fff;font-size:1rem;outline:none;">
-                            <option value="all">جميع الشركات</option>
-                        </select>
-                    </div>
-                    <button class="btn btn-success" onclick="printStatement()">
-                        <i class="fas fa-print"></i> طباعة الكشف
-                    </button>
-                </div>
-                <div class="print-preview" id="printPreview"></div>
-            </div>
+        <div class="act act-refund" onclick="openRefund()">
+          <span class="ico"><i class="fas fa-undo-alt"></i></span>
+          <div class="lbl">استرجاع</div>
+          <div class="sub">استرجاع تذكرة</div>
         </div>
-
-        <!-- MODAL: إضافة شركة -->
-        <div class="modal-overlay" id="companyModal">
-            <div class="modal-content">
-                <button class="close-btn" onclick="closeModal('companyModal')"><i class="fas fa-times"></i></button>
-                <h2><i class="fas fa-plus-circle"></i> إضافة شركة جديدة</h2>
-                <div class="form-group">
-                    <label>اسم الشركة <span style="color:#ff6b6b;">*</span></label>
-                    <input type="text" id="modalCompanyName" placeholder="أدخل اسم الشركة" />
-                </div>
-                <button class="btn-submit" onclick="saveCompanyFromModal()">
-                    <i class="fas fa-save"></i> إضافة الشركة
-                </button>
-            </div>
+        <div class="act act-payment" onclick="openTrans('تسليم دفعه')">
+          <span class="ico"><i class="fas fa-hand-holding-usd"></i></span>
+          <div class="lbl">تسليم دفعه</div>
+          <div class="sub">تسديد دفعة</div>
         </div>
-
-        <!-- MODAL: معاملة جديدة -->
-        <div class="modal-overlay" id="transactionModal">
-            <div class="modal-content">
-                <button class="close-btn" onclick="closeModal('transactionModal')"><i class="fas fa-times"></i></button>
-                <h2 id="transModalTitle"><i class="fas fa-ticket-alt"></i> تسجيل معاملة</h2>
-                <div class="form-group">
-                    <label>الشركة <span style="color:#ff6b6b;">*</span></label>
-                    <select id="modalTransCompany"></select>
-                </div>
-                <div class="form-group">
-                    <label>العملة <span style="color:#ff6b6b;">*</span></label>
-                    <select id="modalTransCurrency">
-                        <option value="دينار ليبي">🇱🇾 دينار ليبي (LYD)</option>
-                        <option value="دولار">🇺🇸 دولار ($)</option>
-                        <option value="يورو">🇪🇺 يورو (€)</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>الاسم <span style="color:#ff6b6b;">*</span></label>
-                    <input type="text" id="modalTransName" placeholder="اسم المسافر" />
-                </div>
-                <div class="form-group">
-                    <label>الوجهة <span style="color:#ff6b6b;">*</span></label>
-                    <input type="text" id="modalTransDest" placeholder="المدينة / الدولة" />
-                </div>
-                <div class="form-group">
-                    <label>رقم المستند <span style="color:#ff6b6b;">*</span></label>
-                    <input type="text" id="modalTransDoc" placeholder="رقم التذكرة" />
-                </div>
-                <div class="form-group">
-                    <label>التاريخ <span style="color:#ff6b6b;">*</span></label>
-                    <input type="date" id="modalTransDate" />
-                </div>
-                <div class="form-group">
-                    <label>القيمة <span style="color:#ff6b6b;">*</span></label>
-                    <input type="number" id="modalTransAmount" placeholder="المبلغ" step="0.01" />
-                </div>
-                <div class="form-group">
-                    <label>ملاحظة</label>
-                    <input type="text" id="modalTransNote" placeholder="اختياري" />
-                </div>
-                <button class="btn-submit" onclick="saveTransactionFromModal()">
-                    <i class="fas fa-check"></i> تأكيد المعاملة
-                </button>
-            </div>
-        </div>
-
-        <!-- MODAL: استرجاع -->
-        <div class="modal-overlay" id="refundModal">
-            <div class="modal-content">
-                <button class="close-btn" onclick="closeModal('refundModal')"><i class="fas fa-times"></i></button>
-                <h2><i class="fas fa-undo-alt"></i> استرجاع تذكرة</h2>
-
-                <div class="form-group">
-                    <label>الشركة</label>
-                    <input type="text" id="refundCompanyDisplay" disabled style="opacity:0.7;" />
-                </div>
-
-                <div class="form-group">
-                    <label>التذكرة</label>
-                    <input type="text" id="refundTicketDisplay" disabled style="opacity:0.7;" />
-                </div>
-
-                <div class="refund-summary">
-                    <div class="row">
-                        <span class="label">💰 قيمة التذكرة الأصلية:</span>
-                        <span class="value original" id="displayOriginalAmount">0.00</span>
-                    </div>
-                    <div class="row">
-                        <span class="label">📥 المبلغ الصافي للاسترجاع:</span>
-                        <span class="value net" id="displayNetAmount">0.00</span>
-                    </div>
-                    <div class="row">
-                        <span class="label">📌 الفرق (يظل في حساب الشركة):</span>
-                        <span class="value difference" id="displayDifference">0.00</span>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label>المبلغ الصافي المراد استرجاعه <span style="color:#ff6b6b;">*</span></label>
-                    <input type="number" id="modalRefundAmount" placeholder="أدخل المبلغ الصافي" step="0.01" />
-                </div>
-
-                <div class="form-group">
-                    <label>ملاحظة الاسترجاع</label>
-                    <input type="text" id="modalRefundNote" placeholder="سبب الاسترجاع (اختياري)" />
-                </div>
-
-                <button class="btn-submit btn-submit-secondary" onclick="saveRefund()">
-                    <i class="fas fa-undo-alt"></i> تأكيد الاسترجاع
-                </button>
-            </div>
-        </div>
-
+      </div>
     </div>
 
-    <script>
-        // =============================================================
-        // DATA
-        // =============================================================
-        let companies = [];
-        let transactions = [];
-        let nextTransId = 1;
-        let editingTransId = null;
-        let currentTransactionType = '';
-        let refundTargetId = null;
-
-        // =============================================================
-        // FUNCTIONS
-        // =============================================================
-        function getCurrencySymbol(currency) {
-            if (currency === 'دينار ليبي') return 'LYD';
-            if (currency === 'دولار') return '$';
-            if (currency === 'يورو') return '€';
-            return '';
-        }
-
-        function getCurrencyFlag(currency) {
-            if (currency === 'دينار ليبي') return '🇱🇾';
-            if (currency === 'دولار') return '🇺🇸';
-            if (currency === 'يورو') return '🇪🇺';
-            return '';
-        }
-
-        function getCurrencyName(currency) {
-            if (currency === 'دينار ليبي') return 'دينار ليبي';
-            if (currency === 'دولار') return 'دولار';
-            if (currency === 'يورو') return 'يورو';
-            return currency;
-        }
-
-        // =============================================================
-        // LOCAL STORAGE
-        // =============================================================
-        function loadData() {
-            const c = localStorage.getItem('tarek_companies');
-            const t = localStorage.getItem('tarek_transactions');
-            if (c) {
-                try { companies = JSON.parse(c); } catch (e) { companies = []; }
-            }
-            if (t) {
-                try {
-                    transactions = JSON.parse(t);
-                    if (transactions.length > 0) {
-                        nextTransId = Math.max(...transactions.map(x => x.id)) + 1;
-                    }
-                } catch (e) { transactions = []; }
-            }
-            if (companies.length === 0) {
-                companies = [{ id: 1, name: 'الخطوط العربية' }];
-                saveCompanies();
-            }
-        }
-
-        function saveCompanies() {
-            localStorage.setItem('tarek_companies', JSON.stringify(companies));
-        }
-
-        function saveTransactions() {
-            localStorage.setItem('tarek_transactions', JSON.stringify(transactions));
-        }
-
-        // =============================================================
-        // TOAST
-        // =============================================================
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.add('show');
-            clearTimeout(t._timer);
-            t._timer = setTimeout(() => t.classList.remove('show'), 4000);
-        }
-
-        // =============================================================
-        // NAVIGATION
-        // =============================================================
-        document.querySelectorAll('.nav-links button').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                const pageId = this.dataset.page;
-                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-                document.getElementById(pageId).classList.add('active');
-                if (pageId === 'page-companies') renderCompanies();
-                if (pageId === 'page-transactions') { populateCompanySelect();
-                    renderTransactions(); }
-                if (pageId === 'page-print') { populatePrintSelect();
-                    preparePrintData(); }
-            });
-        });
-
-        // =============================================================
-        // MODAL HELPERS
-        // =============================================================
-        function openModal(id) {
-            document.getElementById(id).classList.add('active');
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.remove('active');
-        }
-
-        // =============================================================
-        // PAGE 1: الشركات
-        // =============================================================
-        function renderCompanies() {
-            const grid = document.getElementById('companiesGrid');
-            if (companies.length === 0) {
-                grid.innerHTML = `
-                    <div class="btn-add-company" onclick="openModal('companyModal')">
-                        <i class="fas fa-plus-circle"></i>
-                        <span>إضافة شركة جديدة</span>
-                    </div>
-                `;
-                document.getElementById('companyCount').textContent = '0';
-                return;
-            }
-
-            let html = '';
-            companies.forEach((company) => {
-                const trans = transactions.filter(t => t.company === company.name);
-                const currencies = ['دينار ليبي', 'دولار', 'يورو'];
-                let currencyDetails = '';
-
-                currencies.forEach(cur => {
-                    const curTrans = trans.filter(t => t.currency === cur);
-                    if (curTrans.length === 0) return;
-
-                    const totalDebit = curTrans.filter(t => t.type === 'اصدار تذكرة' || t.type === 'غرامة')
-                        .reduce((sum, t) => sum + t.amount, 0);
-                    const totalCredit = curTrans.filter(t => t.type === 'استرجاع' || t.type === 'تسليم دفعه')
-                        .reduce((sum, t) => sum + t.amount, 0);
-                    const balance = totalDebit - totalCredit;
-                    const symbol = getCurrencySymbol(cur);
-
-                    currencyDetails += `
-                        <div style="font-size:0.7rem;margin-top:3px;border-top:1px solid rgba(255,255,255,0.05);padding-top:3px;">
-                            ${getCurrencyFlag(cur)} ${cur}:
-                            <span style="color:#ff6b6b;">مدين ${symbol}${totalDebit.toFixed(2)}</span> |
-                            <span style="color:#51cf66;">دائن ${symbol}${totalCredit.toFixed(2)}</span> |
-                            <span style="color:#ffd700;">${balance >= 0 ? 'مدين' : 'دائن'} ${symbol}${Math.abs(balance).toFixed(2)}</span>
-                        </div>
-                    `;
-                });
-
-                if (!currencyDetails) {
-                    currencyDetails = '<div style="font-size:0.7rem;color:#666;margin-top:5px;">لا توجد معاملات</div>';
-                }
-
-                html += `
-                    <div class="company-card">
-                        <button class="del-btn" onclick="deleteCompany('${company.name}')" title="حذف الشركة"><i class="fas fa-times"></i></button>
-                        <span class="icon"><i class="fas fa-plane"></i></span>
-                        <div class="name">${company.name}</div>
-                        <div class="balance-info">
-                            <div>المعاملات: ${trans.length}</div>
-                            ${currencyDetails}
-                        </div>
-                    </div>
-                `;
-            });
-
-            html += `
-                <div class="btn-add-company" onclick="openModal('companyModal')">
-                    <i class="fas fa-plus-circle"></i>
-                    <span>إضافة شركة جديدة</span>
-                </div>
-            `;
-
-            grid.innerHTML = html;
-            document.getElementById('companyCount').textContent = companies.length;
-            populateCompanySelect();
-            populatePrintSelect();
-        }
-
-        function deleteCompany(name) {
-            if (!confirm(`هل تريد حذف الشركة "${name}" وجميع معاملاتها؟`)) return;
-            transactions = transactions.filter(t => t.company !== name);
-            saveTransactions();
-            companies = companies.filter(c => c.name !== name);
-            saveCompanies();
-            renderCompanies();
-            renderTransactions();
-            showToast('🗑️ تم حذف الشركة ومعاملاتها');
-        }
-
-        function saveCompanyFromModal() {
-            const name = document.getElementById('modalCompanyName').value.trim();
-            if (!name) {
-                showToast('الرجاء إدخال اسم الشركة');
-                return;
-            }
-            if (companies.some(c => c.name === name)) {
-                showToast('هذه الشركة موجودة بالفعل');
-                return;
-            }
-
-            companies.push({ id: Date.now(), name: name });
-            saveCompanies();
-            renderCompanies();
-            closeModal('companyModal');
-            document.getElementById('modalCompanyName').value = '';
-            showToast('✅ تم إضافة الشركة "' + name + '"');
-        }
-
-        // =============================================================
-        // PAGE 2: المعاملات
-        // =============================================================
-        function populateCompanySelect() {
-            const selects = ['transCompany', 'modalTransCompany'];
-            selects.forEach(id => {
-                const sel = document.getElementById(id);
-                if (!sel) return;
-                const current = sel.value;
-                sel.innerHTML = '';
-                companies.forEach(c => {
-                    const opt = document.createElement('option');
-                    opt.value = c.name;
-                    opt.textContent = c.name;
-                    sel.appendChild(opt);
-                });
-                if (companies.length === 0) {
-                    sel.innerHTML = '<option value="">لا توجد شركات</option>';
-                } else if (companies.some(c => c.name === current)) {
-                    sel.value = current;
-                }
-            });
-
-            const filterSel = document.getElementById('filterCompany');
-            if (filterSel) {
-                const fCurrent = filterSel.value;
-                filterSel.innerHTML = '<option value="all">جميع الشركات</option>';
-                companies.forEach(c => {
-                    const opt = document.createElement('option');
-                    opt.value = c.name;
-                    opt.textContent = c.name;
-                    filterSel.appendChild(opt);
-                });
-                if (companies.some(c => c.name === fCurrent)) filterSel.value = fCurrent;
-            }
-        }
-
-        function openTransactionModal(type) {
-            if (companies.length === 0) {
-                showToast('الرجاء إضافة شركة أولاً');
-                return;
-            }
-            currentTransactionType = type;
-            const title = document.getElementById('transModalTitle');
-            const icons = {
-                'اصدار تذكرة': 'fa-ticket-alt',
-                'غرامة': 'fa-exclamation-triangle',
-                'تسليم دفعه': 'fa-hand-holding-usd'
-            };
-            title.innerHTML = `<i class="fas ${icons[type] || 'fa-plus-circle'}"></i> ${type}`;
-
-            document.getElementById('modalTransName').value = '';
-            document.getElementById('modalTransDest').value = '';
-            document.getElementById('modalTransDoc').value = '';
-            document.getElementById('modalTransDate').value = new Date().toISOString().split('T')[0];
-            document.getElementById('modalTransAmount').value = '';
-            document.getElementById('modalTransNote').value = '';
-            document.getElementById('modalTransCurrency').value = 'دينار ليبي';
-
-            populateCompanySelect();
-            openModal('transactionModal');
-        }
-
-        function saveTransactionFromModal() {
-            const company = document.getElementById('modalTransCompany').value;
-            const currency = document.getElementById('modalTransCurrency').value;
-            const name = document.getElementById('modalTransName').value.trim();
-            const dest = document.getElementById('modalTransDest').value.trim();
-            const doc = document.getElementById('modalTransDoc').value.trim();
-            const date = document.getElementById('modalTransDate').value;
-            const amount = parseFloat(document.getElementById('modalTransAmount').value);
-            const note = document.getElementById('modalTransNote').value.trim();
-
-            if (!company || companies.length === 0) { showToast('الرجاء اختيار شركة'); return; }
-            if (!name || !dest || !doc || !date || isNaN(amount) || amount <= 0) {
-                showToast('يرجى تعبئة جميع الحقول الأساسية');
-                return;
-            }
-
-            const newT = {
-                id: nextTransId++,
-                company,
-                type: currentTransactionType,
-                currency,
-                name,
-                destination: dest,
-                doc,
-                date,
-                amount,
-                note,
-                refunded: false
-            };
-            transactions.push(newT);
-            saveTransactions();
-            renderTransactions();
-            renderCompanies();
-            closeModal('transactionModal');
-            showToast('✅ تم إضافة المعاملة');
-        }
-
-        // =============================================================
-        // REFUND
-        // =============================================================
-        function openRefundForTicket(ticketId) {
-            const ticket = transactions.find(t => t.id === ticketId);
-            if (!ticket) {
-                showToast('⚠️ التذكرة غير موجودة');
-                return;
-            }
-
-            if (ticket.type !== 'اصدار تذكرة') {
-                showToast('⚠️ هذه المعاملة ليست تذكرة');
-                return;
-            }
-
-            if (ticket.refunded) {
-                showToast('⚠️ هذه التذكرة تم استرجاعها مسبقاً');
-                return;
-            }
-
-            refundTargetId = ticketId;
-
-            document.getElementById('refundCompanyDisplay').value = ticket.company;
-            document.getElementById('refundTicketDisplay').value = `${ticket.doc} - ${ticket.name} - ${ticket.destination}`;
-            document.getElementById('displayOriginalAmount').textContent = ticket.amount.toFixed(2);
-            document.getElementById('modalRefundAmount').value = ticket.amount.toFixed(2);
-            document.getElementById('displayNetAmount').textContent = ticket.amount.toFixed(2);
-            document.getElementById('displayDifference').textContent = '0.00';
-            document.getElementById('modalRefundNote').value = '';
-
-            openModal('refundModal');
-        }
-
-        function openRefundModal() {
-            if (companies.length === 0) {
-                showToast('الرجاء إضافة شركة أولاً');
-                return;
-            }
-
-            const tickets = transactions.filter(t => t.type === 'اصدار تذكرة' && !t.refunded);
-            if (tickets.length === 0) {
-                showToast('⚠️ لا توجد تذاكر قابلة للاسترجاع');
-                return;
-            }
-
-            const firstTicket = tickets[0];
-            refundTargetId = firstTicket.id;
-
-            document.getElementById('refundCompanyDisplay').value = firstTicket.company;
-            document.getElementById('refundTicketDisplay').value =
-                `${firstTicket.doc} - ${firstTicket.name} - ${firstTicket.destination}`;
-            document.getElementById('displayOriginalAmount').textContent = firstTicket.amount.toFixed(2);
-            document.getElementById('modalRefundAmount').value = firstTicket.amount.toFixed(2);
-            document.getElementById('displayNetAmount').textContent = firstTicket.amount.toFixed(2);
-            document.getElementById('displayDifference').textContent = '0.00';
-            document.getElementById('modalRefundNote').value = '';
-
-            openModal('refundModal');
-
-            const ticketDisplay = document.getElementById('refundTicketDisplay');
-            const parent = ticketDisplay.parentElement;
-
-            const select = document.createElement('select');
-            select.id = 'refundTicketSelect';
-            select.style.cssText = ticketDisplay.style.cssText + 'width:100%;background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:14px 20px;color:#fff;font-size:1rem;outline:none;';
-
-            tickets.forEach(t => {
-                const opt = document.createElement('option');
-                opt.value = t.id;
-                const symbol = getCurrencySymbol(t.currency);
-                opt.textContent = `${t.doc} - ${t.name} (${symbol}${t.amount})`;
-                if (t.id === firstTicket.id) opt.selected = true;
-                select.appendChild(opt);
-            });
-
-            select.addEventListener('change', function() {
-                const id = parseInt(this.value);
-                const t = transactions.find(x => x.id === id);
-                if (t) {
-                    refundTargetId = id;
-                    document.getElementById('refundCompanyDisplay').value = t.company;
-                    document.getElementById('displayOriginalAmount').textContent = t.amount.toFixed(2);
-                    document.getElementById('modalRefundAmount').value = t.amount.toFixed(2);
-                    document.getElementById('displayNetAmount').textContent = t.amount.toFixed(2);
-                    document.getElementById('displayDifference').textContent = '0.00';
-                }
-            });
-
-            parent.replaceChild(select, ticketDisplay);
-        }
-
-        document.getElementById('modalRefundAmount').addEventListener('input', function() {
-            const originalText = document.getElementById('displayOriginalAmount').textContent;
-            const original = parseFloat(originalText) || 0;
-            const refund = parseFloat(this.value) || 0;
-            const diff = Math.max(0, original - refund);
-            document.getElementById('displayNetAmount').textContent = refund.toFixed(2);
-            document.getElementById('displayDifference').textContent = diff.toFixed(2);
-        });
-
-        function saveRefund() {
-            const ticketId = refundTargetId;
-            const refundAmount = parseFloat(document.getElementById('modalRefundAmount').value);
-            const note = document.getElementById('modalRefundNote').value.trim();
-
-            if (!ticketId) {
-                showToast('⚠️ الرجاء اختيار التذكرة');
-                return;
-            }
-
-            if (isNaN(refundAmount) || refundAmount <= 0) {
-                showToast('⚠️ الرجاء إدخال مبلغ صحيح للصافي');
-                return;
-            }
-
-            const ticketIndex = transactions.findIndex(t => t.id === ticketId);
-            if (ticketIndex === -1) {
-                showToast('⚠️ التذكرة غير موجودة');
-                return;
-            }
-
-            const ticket = transactions[ticketIndex];
-            if (ticket.refunded) {
-                showToast('⚠️ هذه التذكرة تم استرجاعها مسبقاً');
-                return;
-            }
-
-            const originalAmount = ticket.amount;
-
-            if (refundAmount > originalAmount) {
-                showToast('⚠️ المبلغ الصافي لا يمكن أن يتجاوز قيمة التذكرة الأصلية');
-                return;
-            }
-
-            const refundT = {
-                id: nextTransId++,
-                company: ticket.company,
-                type: 'استرجاع',
-                currency: ticket.currency,
-                name: ticket.name + ' (استرجاع)',
-                destination: ticket.destination,
-                doc: ticket.doc + '-R',
-                date: new Date().toISOString().split('T')[0],
-                amount: refundAmount,
-                note: note || `استرجاع تذكرة ${ticket.doc} (صافي: ${refundAmount})`,
-                refunded: true,
-                originalTicketId: ticket.id
-            };
-            transactions.push(refundT);
-
-            ticket.refunded = true;
-
-            saveTransactions();
-            renderTransactions();
-            renderCompanies();
-            closeModal('refundModal');
-
-            const diff = originalAmount - refundAmount;
-            if (diff > 0) {
-                showToast(`✅ تم الاسترجاع بقيمة ${refundAmount}، والفرق ${diff} يظل في حساب الشركة`);
-            } else {
-                showToast(`✅ تم الاسترجاع بقيمة ${refundAmount}`);
-            }
-
-            refundTargetId = null;
-        }
-
-        // =============================================================
-        // RENDER TRANSACTIONS
-        // =============================================================
-        function renderTransactions() {
-            const filterCompany = document.getElementById('filterCompany').value;
-            const filterType = document.getElementById('filterType').value;
-            const filterCurrency = document.getElementById('filterCurrency').value;
-            const search = document.getElementById('filterSearch').value.toLowerCase();
-
-            let filtered = transactions.filter(t => {
-                const mc = filterCompany === 'all' || t.company === filterCompany;
-                const mt = filterType === 'all' || t.type === filterType;
-                const mcur = filterCurrency === 'all' || t.currency === filterCurrency;
-                const ms = t.name.toLowerCase().includes(search) ||
-                    t.destination.toLowerCase().includes(search) ||
-                    t.doc.toLowerCase().includes(search) ||
-                    t.company.toLowerCase().includes(search);
-                return mc && mt && mcur && ms;
-            });
-
-            filtered.sort((a, b) => b.id - a.id);
-
-            const tbody = document.getElementById('transTableBody');
-            if (filtered.length === 0) {
-                tbody.innerHTML =
-                    `<tr><td colspan="11" style="text-align:center;padding:40px;color:#666;">لا توجد معاملات</td></tr>`;
-                document.getElementById('transCount').textContent = '0';
-                return;
-            }
-
-            let html = '';
-            filtered.forEach((t, i) => {
-                const badgeClass = t.type === 'اصدار تذكرة' ? 'badge-issue' :
-                    t.type === 'غرامة' ? 'badge-fine' :
-                    t.type === 'استرجاع' ? 'badge-refund' : 'badge-payment';
-                const sign = (t.type === 'استرجاع' || t.type === 'تسليم دفعه') ? '-' : '+';
-                const color = t.type === 'اصدار تذكرة' ? '#ffd700' :
-                    t.type === 'غرامة' ? '#ff6b6b' :
-                    t.type === 'استرجاع' ? '#4dabf7' : '#51cf66';
-                const refundBadge = t.refunded ? ' 🔄' : '';
-                const symbol = getCurrencySymbol(t.currency);
-
-                const showRefundBtn = (t.type === 'اصدار تذكرة' && !t.refunded);
-                const refundBtn = showRefundBtn ?
-                    `<button class="btn-sm btn-refund" onclick="openRefundForTicket(${t.id})" title="استرجاع التذكرة"><i class="fas fa-undo-alt"></i></button>` :
-                    '';
-
-                html += `
-                    <tr>
-                        <td>${i+1}</td>
-                        <td><strong>${t.company}</strong></td>
-                        <td><span class="badge ${badgeClass}">${t.type}${refundBadge}</span></td>
-                        <td><span class="currency-badge">${getCurrencyFlag(t.currency)} ${t.currency}</span></td>
-                        <td>${t.name}</td>
-                        <td>${t.destination}</td>
-                        <td>${t.doc}</td>
-                        <td>${t.date}</td>
-                        <td style="color:${color};font-weight:600;">${sign}${symbol}${t.amount.toFixed(2)}</td>
-                        <td>${t.note || '-'}</td>
-                        <td>
-                            <div class="action-btns">
-                                <button class="btn-sm btn-edit" onclick="editTransaction(${t.id})"><i class="fas fa-pen"></i></button>
-                                <button class="btn-sm btn-del" onclick="deleteTransaction(${t.id})"><i class="fas fa-trash"></i></button>
-                                ${refundBtn}
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            });
-            tbody.innerHTML = html;
-            document.getElementById('transCount').textContent = filtered.length;
-        }
-
-        function editTransaction(id) {
-            const t = transactions.find(x => x.id === id);
-            if (!t) return;
-
-            currentTransactionType = t.type;
-            const title = document.getElementById('transModalTitle');
-            const icons = {
-                'اصدار تذكرة': 'fa-ticket-alt',
-                'غرامة': 'fa-exclamation-triangle',
-                'استرجاع': 'fa-undo-alt',
-                'تسليم دفعه': 'fa-hand-holding-usd'
-            };
-            title.innerHTML = `<i class="fas ${icons[t.type] || 'fa-plus-circle'}"></i> تعديل: ${t.type}`;
-
-            document.getElementById('modalTransCompany').value = t.company;
-            document.getElementById('modalTransCurrency').value = t.currency || 'دينار ليبي';
-            document.getElementById('modalTransName').value = t.name;
-            document.getElementById('modalTransDest').value = t.destination;
-            document.getElementById('modalTransDoc').value = t.doc;
-            document.getElementById('modalTransDate').value = t.date;
-            document.getElementById('modalTransAmount').value = t.amount;
-            document.getElementById('modalTransNote').value = t.note || '';
-
-            editingTransId = id;
-            openModal('transactionModal');
-
-            const btn = document.querySelector('#transactionModal .btn-submit');
-            btn.innerHTML = '<i class="fas fa-save"></i> تحديث المعاملة';
-            btn.onclick = function() {
-                updateTransactionFromModal(id);
-            };
-        }
-
-        function updateTransactionFromModal(id) {
-            const company = document.getElementById('modalTransCompany').value;
-            const currency = document.getElementById('modalTransCurrency').value;
-            const name = document.getElementById('modalTransName').value.trim();
-            const dest = document.getElementById('modalTransDest').value.trim();
-            const doc = document.getElementById('modalTransDoc').value.trim();
-            const date = document.getElementById('modalTransDate').value;
-            const amount = parseFloat(document.getElementById('modalTransAmount').value);
-            const note = document.getElementById('modalTransNote').value.trim();
-
-            if (!company || !name || !dest || !doc || !date || isNaN(amount) || amount <= 0) {
-                showToast('يرجى تعبئة جميع الحقول الأساسية');
-                return;
-            }
-
-            const idx = transactions.findIndex(t => t.id === id);
-            if (idx === -1) { showToast('المعاملة غير موجودة'); return; }
-
-            transactions[idx] = { ...transactions[idx], company, currency, name, destination: dest, doc, date, amount,
-                note };
-            saveTransactions();
-            renderTransactions();
-            renderCompanies();
-            closeModal('transactionModal');
-            editingTransId = null;
-
-            const btn = document.querySelector('#transactionModal .btn-submit');
-            btn.innerHTML = '<i class="fas fa-check"></i> تأكيد المعاملة';
-            btn.onclick = saveTransactionFromModal;
-
-            showToast('✅ تم تحديث المعاملة');
-        }
-
-        function deleteTransaction(id) {
-            if (!confirm('هل تريد حذف هذه المعاملة؟')) return;
-            transactions = transactions.filter(t => t.id !== id);
-            saveTransactions();
-            renderTransactions();
-            renderCompanies();
-            showToast('🗑️ تم حذف المعاملة');
-        }
-
-        // =============================================================
-        // PAGE 3: PRINT - مع اسم ملف تلقائي
-        // =============================================================
-        function populatePrintSelect() {
-            const sel = document.getElementById('printCompanySelect');
-            const current = sel.value;
-            sel.innerHTML = '<option value="all">جميع الشركات</option>';
-            companies.forEach(c => {
-                const opt = document.createElement('option');
-                opt.value = c.name;
-                opt.textContent = c.name;
-                sel.appendChild(opt);
-            });
-            if (companies.some(c => c.name === current)) sel.value = current;
-        }
-
-        function preparePrintData() {
-            const companyFilter = document.getElementById('printCompanySelect').value;
-            let filtered = transactions;
-            if (companyFilter !== 'all') {
-                filtered = filtered.filter(t => t.company === companyFilter);
-            }
-
-            const preview = document.getElementById('printPreview');
-
-            if (filtered.length === 0) {
-                preview.innerHTML = `
-                    <div style="text-align:center;padding:40px;color:#666;">
-                        <i class="fas fa-inbox" style="font-size:3rem;display:block;margin-bottom:15px;"></i>
-                        لا توجد معاملات للطباعة
-                    </div>
-                `;
-                return;
-            }
-
-            const sorted = [...filtered].sort((a, b) => a.id - b.id);
-
-            const currencies = ['دينار ليبي', 'دولار', 'يورو'];
-            let allSections = '';
-
-            currencies.forEach(currency => {
-                const curTrans = sorted.filter(t => t.currency === currency);
-                if (curTrans.length === 0) return;
-
-                const symbol = getCurrencySymbol(currency);
-                const flag = getCurrencyFlag(currency);
-
-                let totalDebit = 0,
-                    totalCredit = 0;
-                let rows = '';
-
-                curTrans.forEach((t, i) => {
-                    const isDebit = (t.type === 'اصدار تذكرة' || t.type === 'غرامة');
-                    const amount = t.amount;
-                    if (isDebit) totalDebit += amount;
-                    else totalCredit += amount;
-
-                    const badge = t.type === 'اصدار تذكرة' ? 'تذكرة' :
-                        t.type === 'غرامة' ? 'غرامة' :
-                        t.type === 'استرجاع' ? 'استرجاع' : 'تسليم دفعه';
-                    const color = isDebit ? '#d63031' : '#00b894';
-                    const sign = isDebit ? '+' : '-';
-                    rows += `
-                        <tr>
-                            <td>${i+1}</td>
-                            <td>${t.company}</td>
-                            <td>${badge}</td>
-                            <td>${t.name}</td>
-                            <td>${t.destination}</td>
-                            <td>${t.doc}</td>
-                            <td>${t.date}</td>
-                            <td style="color:${color};">${sign}${symbol}${amount.toFixed(2)}</td>
-                            <td>${t.note || ''}</td>
-                        </tr>
-                    `;
-                });
-
-                const balance = totalDebit - totalCredit;
-
-                allSections += `
-                    <div style="background:#fff;border-radius:16px;padding:20px;margin-bottom:25px;border:2px solid rgba(255,215,0,0.15);">
-                        <h3 style="color:#0a1628;border-bottom:3px solid #ffd700;padding-bottom:10px;margin-bottom:15px;font-size:1.3rem;">
-                            ${flag} ${getCurrencyName(currency)} (${symbol})
-                        </h3>
-                        <div style="overflow-x:auto;">
-                            <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
-                                <thead>
-                                    <tr>
-                                        <th style="background:#f0f0f0;padding:10px;text-align:right;border-bottom:2px solid #ccc;">#</th>
-                                        <th style="background:#f0f0f0;padding:10px;text-align:right;border-bottom:2px solid #ccc;">الشركة</th>
-                                        <th style="background:#f0f0f0;padding:10px;text-align:right;border-bottom:2px solid #ccc;">المعاملة</th>
-                                        <th style="background:#f0f0f0;padding:10px;text-align:right;border-bottom:2px solid #ccc;">الاسم</th>
-                                        <th style="background:#f0f0f0;padding:10px;text-align:right;border-bottom:2px solid #ccc;">الوجهة</th>
-                                        <th style="background:#f0f0f0;padding:10px;text-align:right;border-bottom:2px solid #ccc;">المستند</th>
-                                        <th style="background:#f0f0f0;padding:10px;text-align:right;border-bottom:2px solid #ccc;">التاريخ</th>
-                                        <th style="background:#f0f0f0;padding:10px;text-align:right;border-bottom:2px solid #ccc;">القيمة</th>
-                                        <th style="background:#f0f0f0;padding:10px;text-align:right;border-bottom:2px solid #ccc;">ملاحظة</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${rows}
-                                </tbody>
-                            </table>
-                        </div>
-                        <div style="display:flex;gap:15px;margin-top:15px;flex-wrap:wrap;border-top:2px solid #e0e0e0;padding-top:12px;">
-                            <div style="background:#f5f5f5;padding:8px 20px;border-radius:8px;font-size:0.9rem;">
-                                <span style="color:#d63031;font-weight:700;">إجمالي المدين: ${symbol}${totalDebit.toFixed(2)}</span>
-                            </div>
-                            <div style="background:#f5f5f5;padding:8px 20px;border-radius:8px;font-size:0.9rem;">
-                                <span style="color:#00b894;font-weight:700;">إجمالي الدائن: ${symbol}${totalCredit.toFixed(2)}</span>
-                            </div>
-                            <div style="background:#0a1628;padding:8px 20px;border-radius:8px;color:#ffd700;font-weight:700;font-size:0.9rem;">
-                                الرصيد النهائي: ${balance >= 0 ? 'مدين' : 'دائن'} ${symbol}${Math.abs(balance).toFixed(2)}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-
-            preview.innerHTML = `
-                <div style="background:#fff;padding:25px;border-radius:20px;color:#222;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
-                        <h1 style="color:#0a1628;border-bottom:3px solid #ffd700;padding-bottom:10px;font-size:1.8rem;">
-                            ✈️ TAREK - كشف حساب شامل
-                        </h1>
-                        <span style="color:#666;font-size:0.9rem;">${new Date().toLocaleDateString('ar-EG')}</span>
-                    </div>
-
-                    ${allSections}
-
-                    <div style="margin-top:20px;color:#999;font-size:0.8rem;border-top:1px solid #ddd;padding-top:15px;text-align:center;">
-                        تم إنشاء هذا الكشف بواسطة نظام TAREK · جميع الحقوق محفوظة © ${new Date().getFullYear()}
-                    </div>
-                </div>
-            `;
-        }
-
-        // ===== دالة الطباعة مع اسم ملف تلقائي =====
-        function printStatement() {
-            const companyFilter = document.getElementById('printCompanySelect').value;
-            let filtered = transactions;
-            if (companyFilter !== 'all') {
-                filtered = filtered.filter(t => t.company === companyFilter);
-            }
-
-            if (filtered.length === 0) {
-                showToast('لا توجد معاملات للطباعة');
-                return;
-            }
-
-            // تحديد اسم الملف
-            let fileName = 'كشف_حساب';
-            if (companyFilter === 'all') {
-                fileName += '_جميع_الشركات';
-            } else {
-                fileName += '_' + companyFilter.replace(/\s+/g, '_');
-            }
-            fileName += '.pdf';
-
-            const printWindow = window.open('', '_blank', 'width=1100,height=900');
-            const sorted = [...filtered].sort((a, b) => a.id - b.id);
-
-            const currencies = ['دينار ليبي', 'دولار', 'يورو'];
-            let allSections = '';
-
-            currencies.forEach(currency => {
-                const curTrans = sorted.filter(t => t.currency === currency);
-                if (curTrans.length === 0) return;
-
-                const symbol = getCurrencySymbol(currency);
-                const flag = getCurrencyFlag(currency);
-
-                let totalDebit = 0,
-                    totalCredit = 0;
-                let rows = '';
-
-                curTrans.forEach((t, i) => {
-                    const isDebit = (t.type === 'اصدار تذكرة' || t.type === 'غرامة');
-                    const amount = t.amount;
-                    if (isDebit) {
-                        totalDebit += amount;
-                    } else {
-                        totalCredit += amount;
-                    }
-
-                    const badge = t.type === 'اصدار تذكرة' ? 'تذكرة' :
-                        t.type === 'غرامة' ? 'غرامة' :
-                        t.type === 'استرجاع' ? 'استرجاع' : 'تسليم دفعه';
-                    const color = isDebit ? '#d63031' : '#00b894';
-                    const sign = isDebit ? '+' : '-';
-                    rows += `
-                        <tr>
-                            <td>${i+1}</td>
-                            <td>${t.company}</td>
-                            <td>${badge}</td>
-                            <td>${t.name}</td>
-                            <td>${t.destination}</td>
-                            <td>${t.doc}</td>
-                            <td>${t.date}</td>
-                            <td style="color:${color};">${sign}${symbol}${amount.toFixed(2)}</td>
-                            <td>${t.note || ''}</td>
-                        </tr>
-                    `;
-                });
-
-                const balance = totalDebit - totalCredit;
-
-                allSections += `
-                    <div class="currency-section" style="background:#fff;border-radius:12px;padding:15px;margin-bottom:20px;border:2px solid #e0e0e0;">
-                        <h3 style="color:#0a1628;border-bottom:2px solid #ffd700;padding-bottom:8px;margin-bottom:12px;font-size:1.2rem;">
-                            ${flag} ${getCurrencyName(currency)} (${symbol})
-                        </h3>
-                        <table style="width:100%;border-collapse:collapse;font-size:0.75rem;">
-                            <thead>
-                                <tr>
-                                    <th style="background:#f0f0f0;padding:8px;text-align:right;border-bottom:2px solid #ccc;">#</th>
-                                    <th style="background:#f0f0f0;padding:8px;text-align:right;border-bottom:2px solid #ccc;">الشركة</th>
-                                    <th style="background:#f0f0f0;padding:8px;text-align:right;border-bottom:2px solid #ccc;">المعاملة</th>
-                                    <th style="background:#f0f0f0;padding:8px;text-align:right;border-bottom:2px solid #ccc;">الاسم</th>
-                                    <th style="background:#f0f0f0;padding:8px;text-align:right;border-bottom:2px solid #ccc;">الوجهة</th>
-                                    <th style="background:#f0f0f0;padding:8px;text-align:right;border-bottom:2px solid #ccc;">المستند</th>
-                                    <th style="background:#f0f0f0;padding:8px;text-align:right;border-bottom:2px solid #ccc;">التاريخ</th>
-                                    <th style="background:#f0f0f0;padding:8px;text-align:right;border-bottom:2px solid #ccc;">القيمة</th>
-                                    <th style="background:#f0f0f0;padding:8px;text-align:right;border-bottom:2px solid #ccc;">ملاحظة</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${rows}
-                            </tbody>
-                        </table>
-                        <div style="display:flex;gap:15px;margin-top:12px;flex-wrap:wrap;border-top:2px solid #e0e0e0;padding-top:10px;">
-                            <div style="background:#f5f5f5;padding:6px 18px;border-radius:6px;">
-                                <span style="color:#d63031;font-weight:700;">إجمالي المدين: ${symbol}${totalDebit.toFixed(2)}</span>
-                            </div>
-                            <div style="background:#f5f5f5;padding:6px 18px;border-radius:6px;">
-                                <span style="color:#00b894;font-weight:700;">إجمالي الدائن: ${symbol}${totalCredit.toFixed(2)}</span>
-                            </div>
-                            <div style="background:#0a1628;padding:6px 18px;border-radius:6px;color:#ffd700;font-weight:700;">
-                                الرصيد النهائي: ${balance >= 0 ? 'مدين' : 'دائن'} ${symbol}${Math.abs(balance).toFixed(2)}
-                            </div>
-                        </div>
-                    </div>
-                `;
-            });
-
-            printWindow.document.write(`
-                <html dir="rtl">
-                <head>
-                    <title>كشف حساب TAREK</title>
-                    <style>
-                        body { font-family: 'Segoe UI', Arial, sans-serif; padding: 25px; background: #fff; color: #222; }
-                        h1 { color: #0a1628; border-bottom: 3px solid #ffd700; padding-bottom: 10px; }
-                        .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-                        .date { color: #666; }
-                        .footer { margin-top: 25px; color: #999; font-size: 0.8rem; border-top: 1px solid #ddd; padding-top: 12px; text-align: center; }
-                        .currency-section { margin-bottom: 20px; }
-                        .currency-section h3 { color: #0a1628; border-bottom: 2px solid #ffd700; padding-bottom: 8px; margin-bottom: 12px; }
-                        table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
-                        th { background: #f0f0f0; padding: 8px; text-align: right; border-bottom: 2px solid #ccc; }
-                        td { padding: 6px 8px; border-bottom: 1px solid #e0e0e0; }
-                        .summary-footer { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 12px; border-top: 2px solid #e0e0e0; padding-top: 10px; }
-                        .summary-item { background: #f5f5f5; padding: 6px 18px; border-radius: 6px; }
-                        .debit { color: #d63031; font-weight: 700; }
-                        .credit { color: #00b894; font-weight: 700; }
-                        .balance-box { background: #0a1628; padding: 6px 18px; border-radius: 6px; color: #ffd700; font-weight: 700; }
-                    </style>
-                </head>
-                <body>
-                    <div class="header">
-                        <h1>✈️ TAREK - كشف حساب شامل</h1>
-                        <span class="date">${new Date().toLocaleDateString('ar-EG')}</span>
-                    </div>
-
-                    ${allSections}
-
-                    <div class="footer">
-                        تم إنشاء هذا الكشف بواسطة نظام TAREK · جميع الحقوق محفوظة © ${new Date().getFullYear()}
-                    </div>
-
-                    <script>
-                        window.onload = function() { 
-                            window.print();
-                            // تغيير اسم الملف عند الحفظ
-                            document.title = '${fileName}';
-                        }
-                    <\/script>
-                </body>
-                </html>
-            `);
-            printWindow.document.close();
-
-            showToast(`📄 تم فتح الكشف للطباعة: ${fileName}`);
-        }
-
-        // =============================================================
-        // INIT
-        // =============================================================
-        loadData();
-        renderCompanies();
-        populateCompanySelect();
-        renderTransactions();
-        populatePrintSelect();
-        preparePrintData();
-
-        document.getElementById('filterCompany').addEventListener('change', renderTransactions);
-        document.getElementById('filterType').addEventListener('change', renderTransactions);
-        document.getElementById('filterCurrency').addEventListener('change', renderTransactions);
-        document.getElementById('filterSearch').addEventListener('input', renderTransactions);
-
-        console.log('✅ TAREK جاهز!');
-        console.log('📋 اسم ملف PDF تلقائي حسب الشركة المختارة.');
-    </script>
-
+    <div class="panel">
+      <div class="panel-head">
+        <div class="ttl"><i class="fas fa-list"></i> سجل المعاملات</div>
+        <span class="pill"><b id="txCount">0</b> معاملة</span>
+      </div>
+      <div class="filters">
+        <select id="fCompany" onchange="renderTx()"><option value="all">جميع الشركات</option></select>
+        <select id="fType" onchange="renderTx()">
+          <option value="all">جميع الأنواع</option>
+          <option value="اصدار تذكرة">تذكرة</option>
+          <option value="غرامة">غرامة</option>
+          <option value="استرجاع">استرجاع</option>
+          <option value="تسليم دفعه">تسليم دفعه</option>
+        </select>
+        <select id="fCurrency" onchange="renderTx()">
+          <option value="all">جميع العملات</option>
+          <option value="دينار ليبي">دينار ليبي</option>
+          <option value="دولار">دولار</option>
+          <option value="يورو">يورو</option>
+        </select>
+        <input type="text" id="fSearch" placeholder="🔍 بحث..." oninput="renderTx()">
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>الشركة</th><th>المعاملة</th><th>العملة</th><th>الاسم</th>
+              <th>الوجهة</th><th>المستند</th><th>التاريخ</th><th>القيمة</th><th>ملاحظة</th><th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="txBody">
+            <tr><td colspan="11" style="text-align:center;padding:40px;color:#666;">لا توجد معاملات</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: الطباعة -->
+  <section class="page" id="page-print">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="ttl"><i class="fas fa-print"></i> طباعة كشف حساب</div>
+      </div>
+      <div class="print-ctrl">
+        <div class="fg">
+          <label>اختر الشركة</label>
+          <select id="printCompany" onchange="previewPrint()">
+            <option value="all">جميع الشركات</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>العملة</label>
+          <select id="printCurrency" onchange="previewPrint()">
+            <option value="all">جميع العملات</option>
+            <option value="دينار ليبي">دينار ليبي</option>
+            <option value="دولار">دولار</option>
+            <option value="يورو">يورو</option>
+          </select>
+        </div>
+        <button class="btn btn-green" onclick="doPrint()"><i class="fas fa-print"></i> طباعة</button>
+      </div>
+      <div class="print-prev" id="printPrev"></div>
+    </div>
+  </section>
+
+  <!-- MODAL: شركة -->
+  <div class="modal" id="mCompany">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeM('mCompany')"><i class="fas fa-times"></i></button>
+      <h2><i class="fas fa-plus-circle"></i> إضافة شركة</h2>
+      <div class="fg"><label>اسم الشركة *</label><input id="mCoName" placeholder="أدخل اسم الشركة"></div>
+      <button class="m-submit" onclick="saveCo()"><i class="fas fa-save"></i> إضافة</button>
+    </div>
+  </div>
+
+  <!-- MODAL: معاملة -->
+  <div class="modal" id="mTrans">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeM('mTrans')"><i class="fas fa-times"></i></button>
+      <h2 id="mTransTitle"><i class="fas fa-ticket-alt"></i> معاملة</h2>
+      <div class="fg"><label>الشركة *</label><select id="mCompany"></select></div>
+      <div class="fg"><label>العملة *</label>
+        <select id="mCurrency">
+          <option value="دينار ليبي">🇱🇾 دينار ليبي (LYD)</option>
+          <option value="دولار">🇺🇸 دولار ($)</option>
+          <option value="يورو">🇪🇺 يورو (€)</option>
+        </select>
+      </div>
+      <div class="fg"><label>الاسم *</label><input id="mName" placeholder="اسم المسافر"></div>
+      <div class="fg"><label>الوجهة *</label><input id="mDest" placeholder="المدينة / الدولة"></div>
+      <div class="fg"><label>المستند *</label><input id="mDoc" placeholder="رقم المستند"></div>
+      <div class="fg"><label>التاريخ *</label><input type="date" id="mDate"></div>
+      <div class="fg"><label>القيمة *</label><input type="number" id="mAmount" step="0.01" placeholder="0.00"></div>
+      <div class="fg"><label>ملاحظة</label><input id="mNote" placeholder="اختياري"></div>
+      <button class="m-submit" onclick="saveTrans()"><i class="fas fa-check"></i> تأكيد</button>
+    </div>
+  </div>
+
+  <!-- MODAL: استرجاع -->
+  <div class="modal" id="mRefund">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeM('mRefund')"><i class="fas fa-times"></i></button>
+      <h2><i class="fas fa-undo-alt"></i> استرجاع تذكرة</h2>
+      <div class="fg"><label>الشركة</label><input id="rCompany" disabled style="opacity:.7"></div>
+      <div class="fg"><label>التذكرة</label><div id="rTicketWrap"></div></div>
+      <div class="ref-sum">
+        <div class="r"><span class="l">💰 الأصلية:</span><span class="v orig" id="rOrig">0.00</span></div>
+        <div class="r"><span class="l">📥 الصافي:</span><span class="v net" id="rNet">0.00</span></div>
+        <div class="r"><span class="l">📌 الفرق:</span><span class="v diff" id="rDiff">0.00</span></div>
+      </div>
+      <div class="fg"><label>المبلغ الصافي *</label><input type="number" id="rAmount" step="0.01"></div>
+      <div class="fg"><label>ملاحظة</label><input id="rNote" placeholder="سبب الاسترجاع"></div>
+      <button class="m-submit blue" onclick="saveRefund()"><i class="fas fa-undo-alt"></i> تأكيد</button>
+    </div>
+  </div>
+
+  <!-- FAB -->
+  <button class="fab" id="fab"><i class="fas fa-plus"></i><span class="tip" id="fabTip">إضافة شركة</span></button>
+
+</div>
+
+<script>
+/* =========================================================
+   SEED DATA — من الملفات المرفقة
+========================================================= */
+const SEED_COMPANIES = ['الهانوف','BAYTOCOM','مسار النماء','روضة الصفوة'];
+
+const SEED_TX = [
+  /* ============ الهانوف — LYD ============ */
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'WASAN',d:'Istanbul',doc:'1',date:'2026-08-05',amt:3561,note:''},
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'عصام',d:'طرابلس تركيا',doc:'2',date:'2026-08-06',amt:4921,note:''},
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'SALAH',d:'اسطنبول',doc:'3',date:'2026-08-06',amt:1350,note:''},
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'حقيبتين عصام',d:'İst',doc:'4',date:'2026-08-08',amt:2310,note:''},
+  {c:'الهانوف',t:'غرامة',cur:'دينار ليبي',n:'شنطتين عصام',d:'İst',doc:'5',date:'2026-08-08',amt:100,note:''},
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'انجاد',d:'اسطنبول',doc:'6',date:'2026-08-10',amt:3758,note:''},
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Salah',d:'اسطنبول',doc:'7',date:'2026-08-15',amt:9449,note:''},
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Esam/Wasan',d:'İst',doc:'8',date:'2026-08-18',amt:2827,note:''},
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Esam',d:'Des',doc:'9',date:'2026-08-18',amt:3740.83,note:''},
+  {c:'الهانوف',t:'غرامة',cur:'دينار ليبي',n:'عصام',d:'ديستندورف',doc:'10',date:'2026-08-21',amt:350,note:'تغيير موعد'},
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Salah HABIB',d:'İst',doc:'11',date:'2026-08-05',amt:1195,note:''},
+  {c:'الهانوف',t:'استرجاع',cur:'دينار ليبي',n:'Salah HABIB (استرجاع)',d:'İst',doc:'12',date:'2026-08-26',amt:880,note:'استرجاع تذكرة (صافي 880)'},
+  {c:'الهانوف',t:'تسليم دفعه',cur:'دينار ليبي',n:'عصام المرهاق',d:'طرابلس',doc:'13',date:'2026-09-02',amt:30000,note:''},
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'ايهاب القصبي',d:'اسطنبول',doc:'7891',date:'2026-09-22',amt:775,note:''},
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل الحفي',d:'Ist',doc:'00',date:'2026-09-23',amt:2413,note:''},
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Essam',d:'İstanbul',doc:'84444',date:'2026-10-02',amt:4360.92,note:''},
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ehab',d:'İst',doc:'00',date:'2026-11-08',amt:4731.30,note:''},
+  {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'تاشيرة',d:'اونلاین تركيا',doc:'',date:'2026-11-08',amt:868,note:''},
+
+  /* ============ BAYTOCOM — LYD ============ */
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'القصبي',d:'Ist',doc:'00',date:'2026-10-07',amt:3250,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'القصبي',d:'Ist',doc:'00',date:'2026-10-07',amt:1285,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل الحفي',d:'Ist',doc:'00',date:'2026-10-07',amt:2850,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل الحفي',d:'Ist',doc:'1285',date:'2026-10-07',amt:1285,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل الحفي',d:'Ist',doc:'00',date:'2026-10-07',amt:2275,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل الحفي',d:'Ist',doc:'00',date:'2026-10-07',amt:1285,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل الحفي',d:'Ist',doc:'00',date:'2026-10-10',amt:4450,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل الحفي',d:'Ist',doc:'00',date:'2026-10-10',amt:1285,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'EHAB',d:'Istn',doc:'00',date:'2026-10-13',amt:1285,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ehab',d:'Istn',doc:'00',date:'2026-10-13',amt:2260,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Emaad',d:'Ist',doc:'الاجنحة',date:'2026-10-15',amt:1330,note:''},
+  {c:'BAYTOCOM',t:'استرجاع',cur:'دينار ليبي',n:'Emaad (استرجاع)',d:'Ist',doc:'الاجنحة-R',date:'2026-10-15',amt:1330,note:'استرجاع تذكرة الاجنحة (صافي 1330)'},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل الحفي',d:'Ist',doc:'00',date:'2026-10-16',amt:2190,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'ايهاب القصبي',d:'اسطنبول',doc:'00',date:'2026-10-19',amt:1285,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل',d:'اسطنبول',doc:'00',date:'2026-10-19',amt:3760,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'ناصر',d:'İst',doc:'4985',date:'2026-10-22',amt:2030,note:''},
+  {c:'BAYTOCOM',t:'استرجاع',cur:'دينار ليبي',n:'ناصر (استرجاع)',d:'İst',doc:'4985-R',date:'2026-10-22',amt:2030,note:'استرجاع تذكرة 4985 (صافي 2030)'},
+  {c:'BAYTOCOM',t:'غرامة',cur:'دينار ليبي',n:'ناصر',d:'İst',doc:'استرجاع',date:'2026-10-22',amt:580,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Khalil',d:'İst',doc:'00',date:'2026-10-22',amt:1875,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Smaael',d:'Sabeha',doc:'1730',date:'2026-10-22',amt:865,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Esmael',d:'St',doc:'5007',date:'2026-10-24',amt:2815,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ehab',d:'İst',doc:'8924/1',date:'2026-10-24',amt:1285,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'بسام',d:'اسطنبول',doc:'00',date:'2026-10-24',amt:3280,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اكرم الزاوي',d:'اسطنبول',doc:'5012',date:'2026-10-25',amt:3600,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل الحفي',d:'اسطنبول',doc:'2254/1',date:'2026-10-27',amt:1285,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اكرم الزاوي',d:'اسطنبول',doc:'5016',date:'2026-10-27',amt:3370,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اكرم',d:'İs',doc:'00',date:'2026-10-29',amt:3865,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'صلاح الطرابلسي',d:'İst',doc:'00',date:'2026-10-29',amt:1285,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Salah',d:'İst',doc:'الاجنحة',date:'2026-10-29',amt:1330,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اكرم',d:'اسطنبول',doc:'00',date:'2026-10-29',amt:3240,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'حساب مسافر دبي',d:'دبي',doc:'00',date:'2026-11-01',amt:3500,note:''},
+  {c:'BAYTOCOM',t:'غرامة',cur:'دينار ليبي',n:'تغيير الي يوم السبت',d:'',doc:'',date:'2026-11-03',amt:830,note:''},
+  {c:'BAYTOCOM',t:'تسليم دفعه',cur:'دينار ليبي',n:'عصام',d:'0',doc:'0',date:'2026-10-14',amt:15000,note:''},
+  {c:'BAYTOCOM',t:'تسليم دفعه',cur:'دينار ليبي',n:'عصام',d:'0',doc:'0',date:'2026-10-22',amt:15000,note:''},
+  {c:'BAYTOCOM',t:'تسليم دفعه',cur:'دينار ليبي',n:'عصام',d:'0',doc:'0',date:'2026-10-29',amt:20000,note:''},
+  {c:'BAYTOCOM',t:'تسليم دفعه',cur:'دينار ليبي',n:'عصام',d:'00',doc:'00',date:'2026-11-03',amt:11750,note:''},
+  {c:'BAYTOCOM',t:'غرامة',cur:'دينار ليبي',n:'اسماعيل',d:'اسطنبول',doc:'00',date:'2026-11-07',amt:545,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل',d:'اسطنبول',doc:'00',date:'2026-11-07',amt:1285,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Khaled',d:'İst',doc:'00',date:'2026-11-08',amt:9085,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ehab',d:'İst',doc:'00',date:'2026-11-10',amt:1855,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Khaled',d:'İst',doc:'00',date:'2026-11-11',amt:2380,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Khaled',d:'İst',doc:'00',date:'2026-11-11',amt:1955,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'İsmael',d:'İst',doc:'00',date:'2026-11-11',amt:1955,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ehab',d:'İst',doc:'00',date:'2026-11-14',amt:2260,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Khaled',d:'İst',doc:'00',date:'2026-11-14',amt:2260,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Esam',d:'İst',doc:'00',date:'2026-11-14',amt:1510,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Esmael',d:'İst',doc:'00',date:'2026-11-14',amt:2030,note:''},
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Abd albare',d:'İst',doc:'00',date:'2026-11-14',amt:2030,note:''},
+
+  /* BAYTOCOM — USD */
+  {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دولار',n:'شنطتين',d:'اسطنبول',doc:'Z7CX89',date:'2026-10-25',amt:525,note:''},
+  {c:'BAYTOCOM',t:'تسليم دفعه',cur:'دولار',n:'عصام',d:'00',doc:'00',date:'2026-11-03',amt:525,note:''},
+
+  /* ============ مسار النماء — LYD ============ */
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'ايهاب القصبي',d:'Istn',doc:'2077/1',date:'2026-10-18',amt:1140,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ehab qospi',d:'Sabeha/jadda',doc:'5809',date:'2026-10-18',amt:5364,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'نجم الدين',d:'القاهرة',doc:'11191',date:'2026-10-19',amt:2445,note:''},
+  {c:'مسار النماء',t:'غرامة',cur:'دينار ليبي',n:'حساب قديم',d:'-',doc:'-',date:'2026-10-19',amt:782.84,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'صلاح الطرابلسي',d:'اسطنبول',doc:'00',date:'2026-10-19',amt:1477,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Salih',d:'Istn',doc:'6924',date:'2026-10-19',amt:1225,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'نجم الدين',d:'مصر',doc:'8273',date:'2026-10-22',amt:3220,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'نجم الدين',d:'مصر عودة',doc:'0889',date:'2026-10-22',amt:1925,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'نجم الدين',d:'مصر عودة',doc:'8277',date:'2026-10-22',amt:1743,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'ناصر',d:'اسطنبول عودة',doc:'9092',date:'2026-10-22',amt:1230,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'ناصر / مدسكاي',d:'عودة اسطنبول',doc:'6859/1',date:'2026-10-22',amt:1285,note:''},
+  {c:'مسار النماء',t:'استرجاع',cur:'دينار ليبي',n:'نجم الدين (استرجاع)',d:'مصر عودة',doc:'-8277-R',date:'2026-10-22',amt:0,note:'استرجاع تذكرة 8277'},
+  {c:'مسار النماء',t:'استرجاع',cur:'دينار ليبي',n:'ناصر (استرجاع)',d:'اسطنبول عودة',doc:'9092-R',date:'2026-10-22',amt:1230,note:'استرجاع تذكرة 9092 (صافي 1230)'},
+  {c:'مسار النماء',t:'غرامة',cur:'دينار ليبي',n:'ناصر',d:'استرجاع تذكرة',doc:'9092',date:'2026-10-22',amt:290,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ehab',d:'İst',doc:'9142',date:'2026-10-22',amt:1230,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'دبي',d:'دبي',doc:'0',date:'2026-10-22',amt:6599.69,note:''},
+  {c:'مسار النماء',t:'غرامة',cur:'دينار ليبي',n:'ناصر',d:'تغيير',doc:'00',date:'2026-10-22',amt:915,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ismael',d:'İst',doc:'00',date:'2026-10-22',amt:9130,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'İsmaael',d:'İst',doc:'00',date:'2026-10-22',amt:1993,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'İsmael',d:'İst',doc:'00',date:'2026-10-22',amt:8880,note:''},
+  {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Anas',d:'İst',doc:'00',date:'2026-10-22',amt:8880,note:''},
+
+  /* مسار النماء — USD */
+  {c:'مسار النماء',t:'غرامة',cur:'دولار',n:'نجم الدين',d:'مصر',doc:'00',date:'2026-10-29',amt:155,note:''},
+
+  /* ============ روضة الصفوة — LYD ============ */
+  {c:'روضة الصفوة',t:'اصدار تذكرة',cur:'دينار ليبي',n:'بسام',d:'اسطنبول',doc:'00',date:'2026-10-27',amt:1285,note:''},
+  {c:'روضة الصفوة',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل',d:'اسطنبول',doc:'00',date:'2026-10-29',amt:1285,note:''},
+  {c:'روضة الصفوة',t:'اصدار تذكرة',cur:'دينار ليبي',n:'ايهاب',d:'اسطنبول',doc:'00',date:'2026-11-03',amt:2570,note:''},
+  {c:'روضة الصفوة',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل',d:'طرابلس',doc:'00',date:'2026-11-05',amt:1090,note:''},
+  {c:'روضة الصفوة',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل',d:'اسطنبول',doc:'00',date:'2026-11-05',amt:1140,note:''},
+  {c:'روضة الصفوة',t:'اصدار تذكرة',cur:'دينار ليبي',n:'خالد الصابري',d:'اسطنبول',doc:'00',date:'2026-05-02',amt:1185,note:''},
+  {c:'روضة الصفوة',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ismael',d:'İstn',doc:'Medskay',date:'2026-11-10',amt:1090,note:''},
+  {c:'روضة الصفوة',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل',d:'İst',doc:'00',date:'2026-11-14',amt:1285,note:''}
+];
+
+/* =========================================================
+   STATE
+========================================================= */
+let companies = [];
+let transactions = [];
+let nextId = 1;
+let editId = null;
+let currentType = '';
+let refundId = null;
+const SEED_KEY = 'tarekpro_seeded_v1';
+const LS_CO = 'tarekpro_companies_v1';
+const LS_TX = 'tarekpro_transactions_v1';
+
+/* =========================================================
+   HELPERS
+========================================================= */
+const sym = c => c==='دينار ليبي'?'LYD':c==='دولار'?'$':c==='يورو'?'€':'';
+const flag = c => c==='دينار ليبي'?'🇱🇾':c==='دولار'?'🇺🇸':c==='يورو'?'🇪🇺':'';
+
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show '+type;
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3800);
+}
+
+/* =========================================================
+   STORAGE
+========================================================= */
+function load(){
+  const c=localStorage.getItem(LS_CO);
+  const t=localStorage.getItem(LS_TX);
+  if(c){try{companies=JSON.parse(c);}catch(e){companies=[];}}
+  if(t){try{transactions=JSON.parse(t);if(transactions.length)nextId=Math.max(...transactions.map(x=>x.id))+1;}catch(e){transactions=[];}}
+
+  if(companies.length===0 && !localStorage.getItem(SEED_KEY)){
+    companies=SEED_COMPANIES.map((name,i)=>({id:i+1,name}));
+    transactions=SEED_TX.map((t,i)=>({
+      id:i+1, company:t.c, type:t.t, currency:t.cur,
+      name:t.n, destination:t.d, doc:t.doc, date:t.date, amount:t.amt, note:t.note, refunded:false
+    }));
+    nextId=transactions.length+1;
+    save();localStorage.setItem(SEED_KEY,'1');
+  }
+  if(companies.length===0){
+    companies=[{id:Date.now(),name:'الخطوط الليبية'}];save();
+  }
+}
+function save(){
+  localStorage.setItem(LS_CO,JSON.stringify(companies));
+  localStorage.setItem(LS_TX,JSON.stringify(transactions));
+}
+
+/* =========================================================
+   NAV
+========================================================= */
+let currentPage='page-companies';
+document.querySelectorAll('.nav button').forEach(b=>{
+  b.onclick=function(){
+    document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
+    this.classList.add('active');
+    currentPage=this.dataset.page;
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(currentPage).classList.add('active');
+    updateFab();
+    if(currentPage==='page-companies')renderCo();
+    if(currentPage==='page-transactions'){fillSelects();renderTx();}
+    if(currentPage==='page-print'){fillPrint();previewPrint();}
+  };
+});
+
+/* =========================================================
+   FAB
+========================================================= */
+const fab=document.getElementById('fab');
+const fabTip=document.getElementById('fabTip');
+function updateFab(){
+  if(currentPage==='page-companies'){fabTip.textContent='إضافة شركة';fab.onclick=()=>openM('mCompany');}
+  else if(currentPage==='page-transactions'){fabTip.textContent='معاملة جديدة';fab.onclick=()=>openTrans('اصدار تذكرة');}
+  else{fabTip.textContent='طباعة الكشف';fab.onclick=doPrint;}
+}
+fab.onclick=()=>openM('mCompany');
+
+/* =========================================================
+   MODAL
+========================================================= */
+function openM(id){document.getElementById(id).classList.add('active');}
+function closeM(id){document.getElementById(id).classList.remove('active');}
+document.querySelectorAll('.modal').forEach(m=>{
+  m.onclick=e=>{if(e.target===m)closeM(m.id);};
+});
+
+/* =========================================================
+   STATS
+========================================================= */
+function renderStats(){
+  const bar=document.getElementById('statsBar');
+  let totalDebit={},totalCredit={};
+  transactions.forEach(t=>{
+    if(!totalDebit[t.currency])totalDebit[t.currency]=0;
+    if(!totalCredit[t.currency])totalCredit[t.currency]=0;
+    if(t.type==='اصدار تذكرة'||t.type==='غرامة')totalDebit[t.currency]+=t.amount;
+    else totalCredit[t.currency]+=t.amount;
+  });
+  let html='';
+  const cards=[
+    {ico:'fa-building',cls:'s-gold',val:companies.length,lbl:'الشركات'},
+    {ico:'fa-receipt',cls:'s-blue',val:transactions.length,lbl:'المعاملات'},
+    {ico:'fa-ticket-alt',cls:'s-gold',val:transactions.filter(t=>t.type==='اصدار تذكرة').length,lbl:'التذاكر'},
+    {ico:'fa-undo-alt',cls:'s-red',val:transactions.filter(t=>t.type==='استرجاع').length,lbl:'الاسترجاعات'}
+  ];
+  cards.forEach(c=>{
+    html+=`<div class="stat ${c.cls}"><div class="ico"><i class="fas ${c.ico}"></i></div><div class="val">${c.val}</div><div class="lbl">${c.lbl}</div></div>`;
+  });
+  Object.keys(totalDebit).forEach(cur=>{
+    const bal=totalDebit[cur]-totalCredit[cur];
+    html+=`<div class="stat s-gold"><div class="ico"><i class="fas fa-coins"></i></div><div class="val" style="font-size:1rem">${sym(cur)}${Math.abs(bal).toFixed(0)}</div><div class="lbl">${bal>=0?'مدين':'دائن'} ${cur}</div></div>`;
+  });
+  bar.innerHTML=html;
+}
+
+/* =========================================================
+   COMPANIES
+========================================================= */
+function renderCo(){
+  renderStats();
+  const grid=document.getElementById('coGrid');
+  if(companies.length===0){
+    grid.innerHTML=`<div class="add-card" onclick="openM('mCompany')"><i class="fas fa-plus-circle"></i><span>إضافة شركة</span></div>`;
+    document.getElementById('coCount').textContent='0';return;
+  }
+  let html='';
+  companies.forEach(co=>{
+    const tx=transactions.filter(t=>t.company===co.name);
+    let rows='';
+    ['دينار ليبي','دولار','يورو'].forEach(cur=>{
+      const ct=tx.filter(t=>t.currency===cur);
+      if(!ct.length)return;
+      const d=ct.filter(t=>t.type==='اصدار تذكرة'||t.type==='غرامة').reduce((s,t)=>s+t.amount,0);
+      const c=ct.filter(t=>t.type==='استرجاع'||t.type==='تسليم دفعه').reduce((s,t)=>s+t.amount,0);
+      const b=d-c;
+      rows+=`<div class="bal-row">
+        <span class="cur">${flag(cur)} ${cur}</span>
+        <span class="val">
+          <span class="d">${sym(cur)}${d.toFixed(0)}</span>
+          <span class="c">${sym(cur)}${c.toFixed(0)}</span>
+          <span class="b">${sym(cur)}${Math.abs(b).toFixed(0)}</span>
+        </span>
+      </div>`;
+    });
+    if(!rows)rows='<div class="empty-bal">لا توجد معاملات</div>';
+    html+=`<div class="co-card">
+      <div class="co-actions"><button class="del-b" onclick="delCo('${co.name.replace(/'/g,"\\'")}')"><i class="fas fa-times"></i></button></div>
+      <div class="co-top">
+        <div class="co-icon"><i class="fas fa-plane"></i></div>
+        <div><div class="co-name">${co.name}</div><div class="co-meta">${tx.length} معاملة</div></div>
+      </div>
+      <div class="bal-table">${rows}</div>
+    </div>`;
+  });
+  html+=`<div class="add-card" onclick="openM('mCompany')"><i class="fas fa-plus-circle"></i><span>إضافة شركة</span></div>`;
+  grid.innerHTML=html;
+  document.getElementById('coCount').textContent=companies.length;
+  fillSelects();fillPrint();
+}
+
+function saveCo(){
+  const name=document.getElementById('mCoName').value.trim();
+  if(!name){toast('أدخل اسم الشركة','error');return;}
+  if(companies.some(c=>c.name===name)){toast('الشركة موجودة','error');return;}
+  companies.push({id:Date.now(),name});
+  save();renderCo();closeM('mCompany');
+  document.getElementById('mCoName').value='';
+  toast('✅ أضيفت '+name);
+}
+
+function delCo(name){
+  if(!confirm(`حذف "${name}" وكل معاملاتها؟`))return;
+  transactions=transactions.filter(t=>t.company!==name);
+  companies=companies.filter(c=>c.name!==name);
+  save();renderCo();renderTx();
+  toast('🗑️ حُذفت '+name,'error');
+}
+
+/* =========================================================
+   TRANSACTIONS
+========================================================= */
+function fillSelects(){
+  const mc=document.getElementById('mCompany');
+  if(mc){const cur=mc.value;mc.innerHTML='';companies.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;mc.appendChild(o);});if(companies.some(c=>c.name===cur))mc.value=cur;}
+  const fc=document.getElementById('fCompany');
+  if(fc){const cur=fc.value;fc.innerHTML='<option value="all">جميع الشركات</option>';companies.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;fc.appendChild(o);});if(companies.some(c=>c.name===cur))fc.value=cur;}
+}
+
+function openTrans(type){
+  if(!companies.length){toast('أضف شركة أولاً','error');return;}
+  currentType=type;editId=null;
+  const icons={'اصدار تذكرة':'fa-ticket-alt','غرامة':'fa-exclamation-triangle','تسليم دفعه':'fa-hand-holding-usd'};
+  document.getElementById('mTransTitle').innerHTML=`<i class="fas ${icons[type]||'fa-plus'}"></i> ${type}`;
+  document.getElementById('mName').value='';
+  document.getElementById('mDest').value='';
+  document.getElementById('mDoc').value='';
+  document.getElementById('mDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('mAmount').value='';
+  document.getElementById('mNote').value='';
+  document.getElementById('mCurrency').value='دينار ليبي';
+  fillSelects();
+  document.querySelector('#mTrans .m-submit').innerHTML='<i class="fas fa-check"></i> تأكيد';
+  document.querySelector('#mTrans .m-submit').onclick=saveTrans;
+  openM('mTrans');
+}
+
+function saveTrans(){
+  const c=document.getElementById('mCompany').value;
+  const cur=document.getElementById('mCurrency').value;
+  const n=document.getElementById('mName').value.trim();
+  const d=document.getElementById('mDest').value.trim();
+  const doc=document.getElementById('mDoc').value.trim();
+  const dt=document.getElementById('mDate').value;
+  const amt=parseFloat(document.getElementById('mAmount').value);
+  const note=document.getElementById('mNote').value.trim();
+  if(!c||!n||!doc||!dt||isNaN(amt)||amt<=0){toast('أكمل الحقول الأساسية','error');return;}
+
+  if(editId){
+    const i=transactions.findIndex(t=>t.id===editId);
+    transactions[i]={...transactions[i],company:c,type:currentType,currency:cur,name:n,destination:d,doc,date:dt,amount:amt,note};
+    editId=null;
+    toast('✅ حُدثت المعاملة');
+  } else {
+    transactions.push({id:nextId++,company:c,type:currentType,currency:cur,name:n,destination:d,doc,date:dt,amount:amt,note,refunded:false});
+    toast('✅ أضيفت المعاملة');
+  }
+  save();renderTx();renderCo();closeM('mTrans');
+}
+
+function renderTx(){
+  const fc=document.getElementById('fCompany').value;
+  const ft=document.getElementById('fType').value;
+  const fcu=document.getElementById('fCurrency').value;
+  const s=document.getElementById('fSearch').value.toLowerCase();
+  let list=transactions.filter(t=>{
+    const m1=fc==='all'||t.company===fc;
+    const m2=ft==='all'||t.type===ft;
+    const m3=fcu==='all'||t.currency===fcu;
+    const m4=t.name.toLowerCase().includes(s)||t.destination.toLowerCase().includes(s)||t.doc.toLowerCase().includes(s)||t.company.toLowerCase().includes(s);
+    return m1&&m2&&m3&&m4;
+  }).sort((a,b)=>b.id-a.id);
+
+  const tb=document.getElementById('txBody');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="11" style="text-align:center;padding:40px;color:#666;">لا توجد معاملات</td></tr>`;document.getElementById('txCount').textContent='0';return;}
+
+  let html='';
+  list.forEach((t,i)=>{
+    const bc=t.type==='اصدار تذكرة'?'b-issue':t.type==='غرامة'?'b-fine':t.type==='استرجاع'?'b-refund':'b-payment';
+    const sign=(t.type==='استرجاع'||t.type==='تسليم دفعه')?'-':'+';
+    const color=t.type==='اصدار تذكرة'?'var(--gold)':t.type==='غرامة'?'var(--red)':t.type==='استرجاع'?'var(--blue)':'var(--green)';
+    const rb=t.refunded?' 🔄':'';
+    const rbtn=(t.type==='اصدار تذكرة'&&!t.refunded)?`<button class="bsm br" onclick="openRefund(${t.id})"><i class="fas fa-undo-alt"></i></button>`:'';
+    html+=`<tr>
+      <td>${i+1}</td><td><strong>${t.company}</strong></td>
+      <td><span class="badge ${bc}">${t.type}${rb}</span></td>
+      <td><span class="cur-badge">${flag(t.currency)} ${t.currency}</span></td>
+      <td>${t.name}</td><td>${t.destination}</td><td>${t.doc}</td><td>${t.date}</td>
+      <td style="color:${color};font-weight:700">${sign}${sym(t.currency)}${t.amount.toFixed(2)}</td>
+      <td>${t.note||'-'}</td>
+      <td><div class="btns">
+        <button class="bsm be" onclick="editTx(${t.id})"><i class="fas fa-pen"></i></button>
+        <button class="bsm bd" onclick="delTx(${t.id})"><i class="fas fa-trash"></i></button>
+        ${rbtn}
+      </div></td>
+    </tr>`;
+  });
+  tb.innerHTML=html;
+  document.getElementById('txCount').textContent=list.length;
+}
+
+function editTx(id){
+  const t=transactions.find(x=>x.id===id);if(!t)return;
+  currentType=t.type;editId=id;
+  const icons={'اصدار تذكرة':'fa-ticket-alt','غرامة':'fa-exclamation-triangle','استرجاع':'fa-undo-alt','تسليم دفعه':'fa-hand-holding-usd'};
+  document.getElementById('mTransTitle').innerHTML=`<i class="fas ${icons[t.type]}"></i> تعديل: ${t.type}`;
+  fillSelects();
+  document.getElementById('mCompany').value=t.company;
+  document.getElementById('mCurrency').value=t.currency;
+  document.getElementById('mName').value=t.name;
+  document.getElementById('mDest').value=t.destination;
+  document.getElementById('mDoc').value=t.doc;
+  document.getElementById('mDate').value=t.date;
+  document.getElementById('mAmount').value=t.amount;
+  document.getElementById('mNote').value=t.note||'';
+  const btn=document.querySelector('#mTrans .m-submit');
+  btn.innerHTML='<i class="fas fa-save"></i> تحديث';
+  btn.onclick=saveTrans;
+  openM('mTrans');
+}
+
+function delTx(id){
+  if(!confirm('حذف المعاملة؟'))return;
+  transactions=transactions.filter(t=>t.id!==id);
+  save();renderTx();renderCo();
+  toast('🗑️ حُذفت المعاملة','error');
+}
+
+/* =========================================================
+   REFUND
+========================================================= */
+function openRefund(tid){
+  const tickets=transactions.filter(t=>t.type==='اصدار تذكرة'&&!t.refunded);
+  if(!tickets.length){toast('لا توجد تذاكر قابلة للاسترجاع','error');return;}
+  const target=tid?transactions.find(t=>t.id===tid):tickets[0];
+  refundId=target.id;
+
+  const wrap=document.getElementById('rTicketWrap');
+  wrap.innerHTML='';
+  const sel=document.createElement('select');
+  sel.style.cssText='width:100%;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:13px;padding:12px 16px;color:#fff;font-size:.9rem;outline:none;font-family:Cairo,sans-serif;';
+  tickets.forEach(t=>{
+    const o=document.createElement('option');o.value=t.id;
+    o.textContent=`${t.doc} - ${t.name} (${sym(t.currency)}${t.amount})`;
+    if(t.id===refundId)o.selected=true;
+    sel.appendChild(o);
+  });
+  sel.onchange=function(){
+    const t=transactions.find(x=>x.id===parseInt(this.value));
+    if(t){refundId=t.id;updateRefundDisplay(t);}
+  };
+  wrap.appendChild(sel);
+
+  updateRefundDisplay(target);
+  document.getElementById('rNote').value='';
+  openM('mRefund');
+}
+
+function updateRefundDisplay(t){
+  document.getElementById('rCompany').value=t.company;
+  document.getElementById('rOrig').textContent=sym(t.currency)+t.amount.toFixed(2);
+  document.getElementById('rAmount').value=t.amount.toFixed(2);
+  document.getElementById('rNet').textContent=sym(t.currency)+t.amount.toFixed(2);
+  document.getElementById('rDiff').textContent=sym(t.currency)+'0.00';
+}
+
+document.getElementById('rAmount').addEventListener('input',function(){
+  const orig=parseFloat(document.getElementById('rOrig').textContent.replace(/[^\d.]/g,''))||0;
+  const v=parseFloat(this.value)||0;
+  const diff=Math.max(0,orig-v);
+  const s=document.getElementById('rOrig').textContent.replace(/[\d.]/g,'');
+  document.getElementById('rNet').textContent=s+v.toFixed(2);
+  document.getElementById('rDiff').textContent=s+diff.toFixed(2);
+});
+
+function saveRefund(){
+  if(!refundId){toast('اختر تذكرة','error');return;}
+  const amt=parseFloat(document.getElementById('rAmount').value);
+  if(isNaN(amt)||amt<=0){toast('أدخل مبلغاً صحيحاً','error');return;}
+  const t=transactions.find(x=>x.id===refundId);
+  if(!t||t.refunded){toast('التذكرة غير متاحة','error');return;}
+  if(amt>t.amount){toast('المبلغ أكبر من قيمة التذكرة','error');return;}
+
+  transactions.push({
+    id:nextId++,company:t.company,type:'استرجاع',currency:t.currency,
+    name:t.name+' (استرجاع)',destination:t.destination,doc:t.doc+'-R',
+    date:new Date().toISOString().split('T')[0],amount:amt,
+    note:document.getElementById('rNote').value.trim()||`استرجاع ${t.doc} (صافي ${amt})`,
+    refunded:true,originalTicketId:t.id
+  });
+  t.refunded=true;
+  save();renderTx();renderCo();closeM('mRefund');
+  toast('✅ تم الاسترجاع');
+  refundId=null;
+}
+
+/* =========================================================
+   PRINT
+========================================================= */
+function fillPrint(){
+  const sel=document.getElementById('printCompany');
+  const cur=sel.value;
+  sel.innerHTML='<option value="all">جميع الشركات</option>';
+  companies.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;sel.appendChild(o);});
+  if(companies.some(c=>c.name===cur))sel.value=cur;
+}
+
+function previewPrint(){
+  const co=document.getElementById('printCompany').value;
+  const cur=document.getElementById('printCurrency').value;
+  let list=transactions;
+  if(co!=='all')list=list.filter(t=>t.company===co);
+  if(cur!=='all')list=list.filter(t=>t.currency===cur);
+
+  const prev=document.getElementById('printPrev');
+  if(!list.length){prev.innerHTML='<div style="text-align:center;padding:50px;color:#888;">لا توجد معاملات</div>';return;}
+
+  const sorted=[...list].sort((a,b)=>a.id-b.id);
+  const currencies=cur==='all'?['دينار ليبي','دولار','يورو']:[cur];
+  let sections='';
+
+  currencies.forEach(c=>{
+    const ct=sorted.filter(t=>t.currency===c);if(!ct.length)return;
+    let d=0,cr=0,rows='';
+    ct.forEach((t,i)=>{
+      const isD=t.type==='اصدار تذكرة'||t.type==='غرامة';
+      if(isD)d+=t.amount;else cr+=t.amount;
+      const b=t.type==='اصدار تذكرة'?'تذكرة':t.type==='غرامة'?'غرامة':t.type==='استرجاع'?'استرجاع':'تسليم دفعه';
+      rows+=`<tr>
+        <td>${i+1}</td><td>${t.company}</td><td>${b}</td><td>${t.name}</td>
+        <td>${t.destination}</td><td>${t.doc}</td><td>${t.date}</td>
+        <td style="color:${isD?'#d63031':'#00b894'};font-weight:700;">${isD?'+':'-'}${sym(c)}${t.amount.toFixed(2)}</td>
+        <td>${t.note||''}</td>
+      </tr>`;
+    });
+    const bal=d-cr;
+    sections+=`<div style="background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;border:1px solid #e0e0e0;">
+      <h3 style="color:#0a1628;border-bottom:3px solid #ffc93c;padding-bottom:7px;margin-bottom:12px;font-size:1.1rem;">${flag(c)} ${c} (${sym(c)})</h3>
+      <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.76rem;">
+        <thead><tr>
+          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">#</th>
+          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">الشركة</th>
+          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">المعاملة</th>
+          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">الاسم</th>
+          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">الوجهة</th>
+          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">المستند</th>
+          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">التاريخ</th>
+          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">القيمة</th>
+          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">ملاحظة</th>
+        </tr></thead><tbody>${rows}</tbody>
+      </table></div>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;border-top:2px solid #eee;padding-top:10px;">
+        <span style="background:#f5f5f5;padding:6px 16px;border-radius:7px;color:#d63031;font-weight:700;">إجمالي المدين: ${sym(c)}${d.toFixed(2)}</span>
+        <span style="background:#f5f5f5;padding:6px 16px;border-radius:7px;color:#00b894;font-weight:700;">إجمالي الدائن: ${sym(c)}${cr.toFixed(2)}</span>
+        <span style="background:#0a1628;padding:6px 16px;border-radius:7px;color:#ffc93c;font-weight:700;">الرصيد: ${bal>=0?'مدين':'دائن'} ${sym(c)}${Math.abs(bal).toFixed(2)}</span>
+      </div>
+    </div>`;
+  });
+
+  prev.innerHTML=`<div style="background:#fff;padding:20px;border-radius:14px;color:#222;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+      <h1 style="color:#0a1628;border-bottom:3px solid #ffc93c;padding-bottom:8px;font-size:1.5rem;">✈️ TAREK PRO — كشف حساب</h1>
+      <span style="color:#666;font-size:.85rem;">${new Date().toLocaleDateString('ar-EG')}</span>
+    </div>
+    ${sections}
+    <div style="margin-top:16px;color:#999;font-size:.75rem;border-top:1px solid #ddd;padding-top:10px;text-align:center;">
+      تم إنشاء هذا الكشف بواسطة TAREK PRO © ${new Date().getFullYear()}
+    </div>
+  </div>`;
+}
+
+function doPrint(){
+  const co=document.getElementById('printCompany').value;
+  const cur=document.getElementById('printCurrency').value;
+  let list=transactions;
+  if(co!=='all')list=list.filter(t=>t.company===co);
+  if(cur!=='all')list=list.filter(t=>t.currency===cur);
+  if(!list.length){toast('لا توجد بيانات للطباعة','error');return;}
+
+  const name='كشف_حساب_'+(co==='all'?'جميع_الشركات':co.replace(/\s+/g,'_'));
+  const w=window.open('','_blank','width=1100,height=900');
+  const sorted=[...list].sort((a,b)=>a.id-b.id);
+  const currencies=cur==='all'?['دينار ليبي','دولار','يورو']:[cur];
+  let sections='';
+
+  currencies.forEach(c=>{
+    const ct=sorted.filter(t=>t.currency===c);if(!ct.length)return;
+    let d=0,cr=0,rows='';
+    ct.forEach((t,i)=>{
+      const isD=t.type==='اصدار تذكرة'||t.type==='غرامة';
+      if(isD)d+=t.amount;else cr+=t.amount;
+      const b=t.type==='اصدار تذكرة'?'تذكرة':t.type==='غرامة'?'غرامة':t.type==='استرجاع'?'استرجاع':'تسليم دفعه';
+      rows+=`<tr>
+        <td>${i+1}</td><td>${t.company}</td><td>${b}</td><td>${t.name}</td>
+        <td>${t.destination}</td><td>${t.doc}</td><td>${t.date}</td>
+        <td style="color:${isD?'#d63031':'#00b894'};font-weight:700;">${isD?'+':'-'}${sym(c)}${t.amount.toFixed(2)}</td>
+        <td>${t.note||''}</td>
+      </tr>`;
+    });
+    const bal=d-cr;
+    sections+=`<div class="sec">
+      <h3>${flag(c)} ${c} (${sym(c)})</h3>
+      <table><thead><tr>
+        <th>#</th><th>الشركة</th><th>المعاملة</th><th>الاسم</th><th>الوجهة</th><th>المستند</th><th>التاريخ</th><th>القيمة</th><th>ملاحظة</th>
+      </tr></thead><tbody>${rows}</tbody></table>
+      <div class="footer-sum">
+        <span class="s-d">إجمالي المدين: ${sym(c)}${d.toFixed(2)}</span>
+        <span class="s-c">إجمالي الدائن: ${sym(c)}${cr.toFixed(2)}</span>
+        <span class="s-b">الرصيد: ${bal>=0?'مدين':'دائن'} ${sym(c)}${Math.abs(bal).toFixed(2)}</span>
+      </div>
+    </div>`;
+  });
+
+  w.document.write(`<html dir="rtl"><head><title>${name}</title><style>
+    body{font-family:'Cairo',Arial,sans-serif;padding:20px;background:#fff;color:#222;}
+    h1{color:#0a1628;border-bottom:3px solid #ffc93c;padding-bottom:8px;font-size:1.5rem;}
+    .head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;}
+    .date{color:#666;font-size:.85rem;}
+    .sec{margin-bottom:20px;}
+    .sec h3{color:#0a1628;border-bottom:2px solid #ffc93c;padding-bottom:6px;margin-bottom:10px;font-size:1.1rem;}
+    table{width:100%;border-collapse:collapse;font-size:.78rem;}
+    th{background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;}
+    td{padding:7px 8px;border-bottom:1px solid #eee;}
+    .footer-sum{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;border-top:2px solid #eee;padding-top:10px;}
+    .s-d{color:#d63031;font-weight:700;background:#f5f5f5;padding:6px 16px;border-radius:7px;}
+    .s-c{color:#00b894;font-weight:700;background:#f5f5f5;padding:6px 16px;border-radius:7px;}
+    .s-b{color:#ffc93c;background:#0a1628;padding:6px 16px;border-radius:7px;font-weight:700;}
+    .foot{margin-top:20px;color:#999;font-size:.75rem;border-top:1px solid #ddd;padding-top:10px;text-align:center;}
+    @media print{body{padding:10px;}}
+  </style></head><body>
+    <div class="head"><h1>✈️ TAREK PRO — كشف حساب</h1><span class="date">${new Date().toLocaleDateString('ar-EG')}</span></div>
+    ${sections}
+    <div class="foot">تم إنشاء هذا الكشف بواسطة TAREK PRO © ${new Date().getFullYear()}</div>
+    <script>window.onload=function(){window.print();}<\/script>
+  </body></html>`);
+  w.document.close();
+  toast('📄 فُتح الكشف للطباعة');
+}
+
+/* =========================================================
+   IMPORT / EXPORT
+========================================================= */
+function exportData(){
+  const data={companies,transactions};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='tarek_backup_'+new Date().toISOString().split('T')[0]+'.json';
+  a.click();URL.revokeObjectURL(url);
+  toast('📥 صُدّرت البيانات');
+}
+
+function importData(e){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=function(){
+    try{
+      const d=JSON.parse(r.result);
+      if(d.companies&&d.transactions){
+        if(!confirm('استبدال البيانات الحالية؟'))return;
+        companies=d.companies;transactions=d.transactions;
+        nextId=transactions.length?Math.max(...transactions.map(x=>x.id))+1:1;
+        save();renderCo();fillSelects();renderTx();fillPrint();previewPrint();
+        toast('✅ استُوردت البيانات');
+      } else toast('ملف غير صالح','error');
+    } catch(err){toast('خطأ في الملف','error');}
+  };
+  r.readAsText(file);
+  e.target.value='';
+}
+
+/* =========================================================
+   KEYBOARD SHORTCUTS
+========================================================= */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){document.querySelectorAll('.modal.active').forEach(m=>closeM(m.id));}
+  if(e.altKey){
+    if(e.key==='1'){document.querySelector('[data-page="page-companies"]').click();e.preventDefault();}
+    if(e.key==='2'){document.querySelector('[data-page="page-transactions"]').click();e.preventDefault();}
+    if(e.key==='3'){document.querySelector('[data-page="page-print"]').click();e.preventDefault();}
+    if(e.key==='n'){e.preventDefault();if(currentPage==='page-companies')openM('mCompany');else if(currentPage==='page-transactions')openTrans('اصدار تذكرة');}
+  }
+});
+
+/* =========================================================
+   INIT
+========================================================= */
+load();
+renderCo();
+fillSelects();
+renderTx();
+fillPrint();
+previewPrint();
+updateFab();
+
+console.log('%c✈️ TAREK PRO جاهز','color:#ffc93c;font-size:18px;font-weight:bold;');
+</script>
 </body>
 </html>
