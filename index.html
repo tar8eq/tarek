@@ -8,22 +8,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a0f1e;
-  --bg2:#111a2e;
-  --panel:rgba(255,255,255,.05);
-  --panel2:rgba(255,255,255,.02);
-  --border:rgba(255,255,255,.09);
-  --gold:#ffc93c;
-  --gold2:#e8a800;
-  --cyan:#22d3ee;
-  --blue:#4dabf7;
-  --green:#51cf66;
-  --red:#ff6b6b;
-  --purple:#a78bfa;
-  --text:#eef2fb;
-  --muted:#8a98b8;
-  --shadow:0 20px 60px rgba(0,0,0,.5);
-  --radius:24px;
+  --bg:#0a0f1e;--bg2:#111a2e;--panel:rgba(255,255,255,.05);--panel2:rgba(255,255,255,.02);
+  --border:rgba(255,255,255,.09);--gold:#ffc93c;--gold2:#e8a800;--blue:#4dabf7;
+  --green:#51cf66;--red:#ff6b6b;--text:#eef2fb;--muted:#8a98b8;
+  --shadow:0 20px 60px rgba(0,0,0,.5);--radius:24px;
 }
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo','Segoe UI',Tahoma,sans-serif}
 html{scroll-behavior:smooth}
@@ -31,86 +19,63 @@ body{
   background:
     radial-gradient(1200px 600px at 90% -10%,rgba(255,201,60,.12),transparent 55%),
     radial-gradient(900px 500px at -10% 110%,rgba(34,211,238,.10),transparent 55%),
-    radial-gradient(700px 400px at 50% 50%,rgba(167,139,250,.06),transparent 60%),
     linear-gradient(160deg,var(--bg),var(--bg2));
   min-height:100vh;color:var(--text);padding:20px;overflow-x:hidden;
 }
-body::before{
-  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
   background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);
-  background-size:28px 28px;opacity:.5;
-}
+  background-size:28px 28px;opacity:.5;}
 .app{position:relative;z-index:1;max-width:1440px;margin:0 auto}
 
-/* ============ TOP BAR ============ */
-.topbar{
-  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+/* TOPBAR */
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
   background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
   backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:26px;
   padding:14px 26px;margin-bottom:24px;box-shadow:var(--shadow);
-  position:sticky;top:12px;z-index:100;transition:all .3s;
-}
+  position:sticky;top:12px;z-index:100;}
 .brand{display:flex;align-items:center;gap:14px}
-.brand-icon{
-  width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+.brand-icon{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;font-size:1.4rem;
-  box-shadow:0 8px 24px rgba(255,201,60,.35);animation:floatIcon 3.5s ease-in-out infinite;
-}
+  box-shadow:0 8px 24px rgba(255,201,60,.35);animation:floatIcon 3.5s ease-in-out infinite;}
 @keyframes floatIcon{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-5deg)}}
-.brand h1{
-  font-size:1.5rem;font-weight:800;letter-spacing:.5px;
+.brand h1{font-size:1.5rem;font-weight:800;
   background:linear-gradient(135deg,var(--gold),#fff3c4,var(--gold2));
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
 .brand span{font-size:.68rem;color:var(--muted);letter-spacing:.6px;display:block}
 .nav{display:flex;gap:6px;flex-wrap:wrap;background:rgba(0,0,0,.25);padding:5px;border-radius:60px;border:1px solid var(--border)}
-.nav button{
-  background:transparent;border:none;color:#b8c3dc;padding:10px 20px;border-radius:60px;
+.nav button{background:transparent;border:none;color:#b8c3dc;padding:10px 20px;border-radius:60px;
   font-size:.88rem;font-weight:700;cursor:pointer;transition:all .35s cubic-bezier(.2,.9,.3,1.3);
-  display:flex;align-items:center;gap:7px;font-family:'Cairo',sans-serif;
-}
+  display:flex;align-items:center;gap:7px;font-family:'Cairo',sans-serif;}
 .nav button:hover{color:#fff;background:rgba(255,255,255,.06)}
-.nav button.active{
-  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;
-  box-shadow:0 8px 22px rgba(255,201,60,.3);
-}
+.nav button.active{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;
+  box-shadow:0 8px 22px rgba(255,201,60,.3);}
 .top-actions{display:flex;gap:8px}
-.icon-btn{
-  width:42px;height:42px;border-radius:14px;border:1px solid var(--border);
+.icon-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--border);
   background:rgba(255,255,255,.04);color:#b8c3dc;cursor:pointer;font-size:1rem;
-  display:flex;align-items:center;justify-content:center;transition:all .3s;
-}
+  display:flex;align-items:center;justify-content:center;transition:all .3s;}
 .icon-btn:hover{background:rgba(255,201,60,.12);color:var(--gold);border-color:rgba(255,201,60,.3);transform:translateY(-2px)}
 
-/* ============ PAGES ============ */
+/* PAGES */
 .page{display:none;animation:pageIn .55s cubic-bezier(.2,.9,.3,1.2)}
 .page.active{display:block}
 @keyframes pageIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 
-/* ============ CARDS ============ */
-.panel{
-  background:linear-gradient(150deg,var(--panel),var(--panel2));
+/* PANELS */
+.panel{background:linear-gradient(150deg,var(--panel),var(--panel2));
   backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:var(--radius);
-  padding:26px;box-shadow:var(--shadow);margin-bottom:24px;
-}
-.panel-head{
-  display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap;
-}
+  padding:26px;box-shadow:var(--shadow);margin-bottom:24px;}
+.panel-head{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
 .panel-head .ttl{font-size:1.35rem;font-weight:800;color:var(--gold);display:flex;align-items:center;gap:10px}
 .panel-head .ttl i{font-size:1.5rem}
-.panel-head .pill{
-  margin-right:auto;font-size:.75rem;color:var(--muted);font-weight:700;
-  background:rgba(0,0,0,.35);padding:7px 16px;border-radius:40px;border:1px solid var(--border);
-}
+.panel-head .pill{margin-right:auto;font-size:.75rem;color:var(--muted);font-weight:700;
+  background:rgba(0,0,0,.35);padding:7px 16px;border-radius:40px;border:1px solid var(--border);}
 .panel-head .pill b{color:var(--gold);font-size:.85rem}
 
-/* ============ STATS ============ */
+/* STATS */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
-.stat{
-  position:relative;overflow:hidden;border-radius:20px;padding:20px;
+.stat{position:relative;overflow:hidden;border-radius:20px;padding:20px;
   background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.01));
-  border:1px solid var(--border);transition:all .4s;
-}
+  border:1px solid var(--border);transition:all .4s;}
 .stat:hover{transform:translateY(-4px);border-color:rgba(255,201,60,.3)}
 .stat .ico{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:12px}
 .stat .val{font-size:1.5rem;font-weight:800;color:#fff}
@@ -120,33 +85,25 @@ body::before{
 .s-green .ico{background:rgba(81,207,102,.15);color:var(--green)}
 .s-blue .ico{background:rgba(77,171,247,.15);color:var(--blue)}
 
-/* ============ COMPANY CARDS ============ */
+/* COMPANIES */
 .companies{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
-.co-card{
-  position:relative;overflow:hidden;border-radius:22px;padding:22px;
+.co-card{position:relative;overflow:hidden;border-radius:22px;padding:22px;
   background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.01));
-  border:1px solid var(--border);transition:all .45s cubic-bezier(.2,.9,.3,1.3);
-}
+  border:1px solid var(--border);transition:all .45s cubic-bezier(.2,.9,.3,1.3);}
 .co-card:hover{transform:translateY(-6px);border-color:rgba(255,201,60,.35);box-shadow:0 22px 50px rgba(0,0,0,.4)}
 .co-card .co-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.co-card .co-icon{
-  width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;font-size:1.2rem;flex-shrink:0;
-}
+.co-card .co-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;font-size:1.2rem;flex-shrink:0}
 .co-card .co-name{font-size:1.1rem;font-weight:800;color:#fff;line-height:1.2}
 .co-card .co-meta{font-size:.7rem;color:var(--muted);margin-top:2px}
 .co-card .co-actions{position:absolute;top:14px;left:14px;display:flex;gap:6px}
-.co-card .co-actions button{
-  width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:all .3s;
-}
+.co-card .co-actions button{width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:all .3s}
 .co-card .del-b{background:rgba(255,107,107,.15);color:var(--red)}
 .co-card .del-b:hover{background:var(--red);color:#fff;transform:rotate(90deg)}
 .co-card .bal-table{background:rgba(0,0,0,.3);border-radius:14px;padding:10px;border:1px solid var(--border)}
-.co-card .bal-row{
-  display:flex;justify-content:space-between;align-items:center;padding:6px 0;
-  border-bottom:1px dashed rgba(255,255,255,.06);font-size:.78rem;
-}
+.co-card .bal-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;
+  border-bottom:1px dashed rgba(255,255,255,.06);font-size:.78rem;}
 .co-card .bal-row:last-child{border-bottom:none}
 .co-card .bal-row .cur{color:#c3cde6;font-weight:600;display:flex;align-items:center;gap:5px}
 .co-card .bal-row .val{font-weight:700;display:flex;gap:6px;font-size:.72rem}
@@ -155,56 +112,43 @@ body::before{
 .co-card .bal-row .b{color:var(--gold)}
 .co-card .empty-bal{font-size:.75rem;color:var(--muted);text-align:center;padding:10px}
 
-/* ============ ADD CARD ============ */
-.add-card{
-  border:2px dashed rgba(255,201,60,.35);border-radius:22px;min-height:200px;
+/* ADD CARD */
+.add-card{border:2px dashed rgba(255,201,60,.35);border-radius:22px;min-height:200px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-  cursor:pointer;transition:all .4s;background:linear-gradient(150deg,rgba(255,201,60,.06),transparent);
-}
+  cursor:pointer;transition:all .4s;background:linear-gradient(150deg,rgba(255,201,60,.06),transparent);}
 .add-card:hover{border-color:var(--gold);background:rgba(255,201,60,.1);transform:translateY(-5px)}
 .add-card i{font-size:2.6rem;color:var(--gold)}
 .add-card span{color:var(--gold);font-weight:700;font-size:1rem}
 
-/* ============ ACTION CARDS ============ */
+/* ACTIONS */
 .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
-.act{
-  position:relative;overflow:hidden;cursor:pointer;border-radius:20px;padding:24px 16px;
+.act{position:relative;overflow:hidden;cursor:pointer;border-radius:20px;padding:24px 16px;
   text-align:center;border:2px solid var(--border);
   background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.01));
-  transition:all .45s cubic-bezier(.2,.9,.3,1.3);
-}
+  transition:all .45s cubic-bezier(.2,.9,.3,1.3);}
 .act:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 22px 45px rgba(0,0,0,.4)}
 .act .ico{font-size:2.4rem;display:block;margin-bottom:10px;transition:transform .4s}
 .act:hover .ico{transform:scale(1.15) rotate(-6deg)}
 .act .lbl{font-weight:800;font-size:1.05rem;color:#fff}
 .act .sub{font-size:.72rem;color:var(--muted);margin-top:4px}
-.act-ticket{border-color:rgba(255,201,60,.25)}
-.act-ticket .ico{color:var(--gold)}
+.act-ticket{border-color:rgba(255,201,60,.25)}.act-ticket .ico{color:var(--gold)}
 .act-ticket:hover{border-color:var(--gold);background:rgba(255,201,60,.06)}
-.act-fine{border-color:rgba(255,107,107,.25)}
-.act-fine .ico{color:var(--red)}
+.act-fine{border-color:rgba(255,107,107,.25)}.act-fine .ico{color:var(--red)}
 .act-fine:hover{border-color:var(--red);background:rgba(255,107,107,.06)}
-.act-refund{border-color:rgba(77,171,247,.25)}
-.act-refund .ico{color:var(--blue)}
+.act-refund{border-color:rgba(77,171,247,.25)}.act-refund .ico{color:var(--blue)}
 .act-refund:hover{border-color:var(--blue);background:rgba(77,171,247,.06)}
-.act-payment{border-color:rgba(81,207,102,.25)}
-.act-payment .ico{color:var(--green)}
+.act-payment{border-color:rgba(81,207,102,.25)}.act-payment .ico{color:var(--green)}
 .act-payment:hover{border-color:var(--green);background:rgba(81,207,102,.06)}
 
-/* ============ FILTER BAR ============ */
-.filters{
-  display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px;
-  border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--border);margin-bottom:16px;
-}
-.filters select,.filters input{
-  background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:40px;
-  padding:9px 16px;color:#fff;outline:none;font-size:.85rem;font-family:'Cairo',sans-serif;
-  transition:all .3s;
-}
+/* FILTERS */
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px;
+  border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--border);margin-bottom:16px;}
+.filters select,.filters input{background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:40px;
+  padding:9px 16px;color:#fff;outline:none;font-size:.85rem;font-family:'Cairo',sans-serif;transition:all .3s;}
 .filters select:focus,.filters input:focus{border-color:var(--gold);box-shadow:0 0 16px rgba(255,201,60,.15)}
 .filters input{flex:1;min-width:160px}
 
-/* ============ TABLE ============ */
+/* TABLE */
 .tbl-wrap{overflow-x:auto;border-radius:16px;background:rgba(0,0,0,.2);padding:5px;border:1px solid var(--border)}
 table{width:100%;border-collapse:collapse;font-size:.8rem;min-width:1050px}
 thead{background:rgba(255,201,60,.08)}
@@ -220,65 +164,48 @@ tbody tr:hover{background:rgba(255,201,60,.04)}
 .cur-badge{padding:2px 10px;border-radius:40px;font-size:.64rem;font-weight:600;background:rgba(255,255,255,.07);color:#a9b5d1;white-space:nowrap}
 .btns{display:flex;gap:5px;flex-wrap:wrap}
 .bsm{padding:5px 10px;font-size:.68rem;border-radius:40px;border:none;cursor:pointer;font-weight:700;transition:all .2s;font-family:'Cairo',sans-serif}
-.be{background:var(--blue);color:#fff}
-.be:hover{background:#339af0;transform:scale(1.08)}
-.bd{background:var(--red);color:#fff}
-.bd:hover{background:#e03131;transform:scale(1.08)}
-.br{background:var(--gold);color:#0a0f1e}
-.br:hover{background:var(--gold2);transform:scale(1.08)}
+.be{background:var(--blue);color:#fff}.be:hover{background:#339af0;transform:scale(1.08)}
+.bd{background:var(--red);color:#fff}.bd:hover{background:#e03131;transform:scale(1.08)}
+.br{background:var(--gold);color:#0a0f1e}.br:hover{background:var(--gold2);transform:scale(1.08)}
 
-/* ============ BUTTONS ============ */
-.btn{
-  padding:11px 24px;border:none;border-radius:60px;font-weight:700;cursor:pointer;
-  transition:all .3s;display:inline-flex;align-items:center;gap:7px;font-size:.9rem;
-  font-family:'Cairo',sans-serif;
-}
+/* BUTTONS */
+.btn{padding:11px 24px;border:none;border-radius:60px;font-weight:700;cursor:pointer;
+  transition:all .3s;display:inline-flex;align-items:center;gap:7px;font-size:.9rem;font-family:'Cairo',sans-serif;}
 .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;box-shadow:0 10px 26px rgba(255,201,60,.25)}
 .btn-gold:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(255,201,60,.4)}
 .btn-green{background:linear-gradient(135deg,var(--green),#2b8a3e);color:#fff;box-shadow:0 10px 26px rgba(81,207,102,.25)}
 .btn-green:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(81,207,102,.4)}
 
-/* ============ MODAL ============ */
-.modal{
-  display:none;position:fixed;inset:0;background:rgba(3,8,18,.78);backdrop-filter:blur(10px);
-  z-index:1000;justify-content:center;align-items:center;padding:18px;
-}
+/* MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(3,8,18,.78);backdrop-filter:blur(10px);
+  z-index:1000;justify-content:center;align-items:center;padding:18px;}
 .modal.active{display:flex;animation:mFade .3s ease}
 @keyframes mFade{from{opacity:0}to{opacity:1}}
-.modal-box{
-  background:linear-gradient(150deg,#131f38,#0b1425);border-radius:24px;padding:32px;width:100%;
+.modal-box{background:linear-gradient(150deg,#131f38,#0b1425);border-radius:24px;padding:32px;width:100%;
   max-width:600px;border:1px solid rgba(255,201,60,.2);box-shadow:0 30px 70px rgba(0,0,0,.7);
-  position:relative;max-height:92vh;overflow-y:auto;animation:mPop .4s cubic-bezier(.2,.9,.3,1.3);
-}
+  position:relative;max-height:92vh;overflow-y:auto;animation:mPop .4s cubic-bezier(.2,.9,.3,1.3);}
 @keyframes mPop{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
 .modal-box::-webkit-scrollbar{width:6px}
 .modal-box::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
-.modal-close{
-  position:absolute;top:14px;left:16px;width:36px;height:36px;border-radius:50%;border:none;
+.modal-close{position:absolute;top:14px;left:16px;width:36px;height:36px;border-radius:50%;border:none;
   background:rgba(255,107,107,.15);color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;
-  transition:all .3s;font-size:1.1rem;
-}
+  transition:all .3s;font-size:1.1rem;}
 .modal-close:hover{background:var(--red);color:#fff;transform:rotate(90deg)}
 .modal-box h2{color:var(--gold);font-size:1.4rem;margin-bottom:20px;display:flex;align-items:center;gap:10px}
 .fg{margin-bottom:15px}
 .fg label{display:block;color:#c3cde6;font-weight:600;margin-bottom:5px;font-size:.83rem}
-.fg input,.fg select{
-  width:100%;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:13px;
-  padding:12px 16px;color:#fff;font-size:.92rem;outline:none;transition:all .3s;
-  font-family:'Cairo',sans-serif;
-}
+.fg input,.fg select{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:13px;
+  padding:12px 16px;color:#fff;font-size:.92rem;outline:none;transition:all .3s;font-family:'Cairo',sans-serif;}
 .fg input:focus,.fg select:focus{border-color:var(--gold);box-shadow:0 0 18px rgba(255,201,60,.12)}
 .fg select option{background:#131f38;color:#fff}
-.m-submit{
-  width:100%;padding:14px;border:none;border-radius:60px;font-weight:800;font-size:.98rem;cursor:pointer;
+.m-submit{width:100%;padding:14px;border:none;border-radius:60px;font-weight:800;font-size:.98rem;cursor:pointer;
   background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;transition:all .3s;margin-top:6px;
-  font-family:'Cairo',sans-serif;
-}
+  font-family:'Cairo',sans-serif;}
 .m-submit:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(255,201,60,.35)}
 .m-submit.blue{background:linear-gradient(135deg,var(--blue),#1864ab);color:#fff}
 .m-submit.blue:hover{box-shadow:0 14px 34px rgba(77,171,247,.35)}
 
-/* ============ REFUND SUMMARY ============ */
+/* REFUND SUMMARY */
 .ref-sum{background:rgba(0,0,0,.3);border-radius:14px;padding:14px;margin:10px 0;border:1px solid rgba(255,201,60,.12)}
 .ref-sum .r{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.05);font-size:.85rem}
 .ref-sum .r:last-child{border-bottom:none}
@@ -288,50 +215,41 @@ tbody tr:hover{background:rgba(255,201,60,.04)}
 .ref-sum .v.net{color:var(--blue)}
 .ref-sum .v.diff{color:var(--red)}
 
-/* ============ PRINT PREVIEW ============ */
+/* PRINT PREVIEW */
 .print-ctrl{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:18px;align-items:flex-end}
 .print-ctrl .fg{flex:1;min-width:220px;margin-bottom:0}
 .print-prev{background:#fff;border-radius:16px;padding:5px;color:#222;min-height:200px}
 
-/* ============ FAB ============ */
-.fab{
-  position:fixed;bottom:26px;left:26px;z-index:80;width:60px;height:60px;border-radius:50%;
+/* FAB */
+.fab{position:fixed;bottom:26px;left:26px;z-index:80;width:60px;height:60px;border-radius:50%;
   border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;font-size:1.4rem;
-  box-shadow:0 14px 35px rgba(255,201,60,.45);transition:all .35s cubic-bezier(.2,.9,.3,1.3);
-}
+  box-shadow:0 14px 35px rgba(255,201,60,.45);transition:all .35s cubic-bezier(.2,.9,.3,1.3);}
 .fab:hover{transform:translateY(-5px) scale(1.08);box-shadow:0 20px 45px rgba(255,201,60,.6)}
-.fab .tip{
-  position:absolute;right:72px;white-space:nowrap;background:#0d1628;color:#fff;
+.fab .tip{position:absolute;right:72px;white-space:nowrap;background:#0d1628;color:#fff;
   padding:8px 16px;border-radius:40px;font-size:.78rem;border:1px solid var(--border);
-  opacity:0;pointer-events:none;transform:translateX(10px);transition:all .3s;font-weight:600;
-}
+  opacity:0;pointer-events:none;transform:translateX(10px);transition:all .3s;font-weight:600;}
 .fab:hover .tip{opacity:1;transform:translateX(0)}
 
-/* ============ TOAST ============ */
-.toast{
-  position:fixed;bottom:28px;right:28px;z-index:9999;padding:14px 24px;border-radius:60px;
+/* TOAST */
+.toast{position:fixed;bottom:28px;right:28px;z-index:9999;padding:14px 24px;border-radius:60px;
   background:rgba(10,16,30,.96);backdrop-filter:blur(12px);border:1px solid var(--border);
   border-right:5px solid var(--gold);color:#fff;font-weight:600;font-size:.88rem;
   box-shadow:0 14px 40px rgba(0,0,0,.55);transform:translateX(130%);
-  transition:transform .5s cubic-bezier(.2,.9,.3,1.3);max-width:90vw;
-}
+  transition:transform .5s cubic-bezier(.2,.9,.3,1.3);max-width:90vw;}
 .toast.show{transform:translateX(0)}
 .toast.success{border-right-color:var(--green)}
 .toast.error{border-right-color:var(--red)}
 .toast.info{border-right-color:var(--blue)}
 
-/* ============ SCROLLBAR ============ */
 ::-webkit-scrollbar{width:7px;height:7px}
 ::-webkit-scrollbar-track{background:rgba(255,255,255,.02)}
 ::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
 
-/* ============ RESPONSIVE ============ */
 @media(max-width:768px){
   body{padding:12px}
   .topbar{padding:12px 16px;border-radius:20px;top:8px}
-  .brand h1{font-size:1.2rem}
-  .brand span{display:none}
+  .brand h1{font-size:1.2rem}.brand span{display:none}
   .nav{width:100%;justify-content:center}
   .nav button{font-size:.75rem;padding:8px 12px}
   .panel{padding:18px;border-radius:18px}
@@ -344,8 +262,6 @@ tbody tr:hover{background:rgba(255,201,60,.04)}
   .bsm{padding:4px 8px;font-size:.6rem}
   .stats{grid-template-columns:1fr 1fr}
 }
-
-/* ============ PRINT ============ */
 @media print{
   body{background:#fff!important;padding:0;color:#222}
   body::before{display:none}
@@ -362,31 +278,29 @@ tbody tr:hover{background:rgba(255,201,60,.04)}
 
 <div class="app">
 
-  <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon"><i class="fas fa-plane-departure"></i></div>
       <div>
         <h1>TAREK PRO</h1>
-        <span>نظام إدارة تذاكر الطيران — الإصدار الاحترافي</span>
+        <span>نظام إدارة تذاكر الطيران</span>
       </div>
     </div>
-    <nav class="nav">
+    <nav class="nav" id="mainNav">
       <button class="active" data-page="page-companies"><i class="fas fa-building"></i> الشركات</button>
       <button data-page="page-transactions"><i class="fas fa-receipt"></i> المعاملات</button>
       <button data-page="page-print"><i class="fas fa-print"></i> كشف الحساب</button>
     </nav>
     <div class="top-actions">
-      <button class="icon-btn" onclick="exportData()" title="تصدير البيانات"><i class="fas fa-download"></i></button>
-      <button class="icon-btn" onclick="document.getElementById('importFile').click()" title="استيراد البيانات"><i class="fas fa-upload"></i></button>
+      <button class="icon-btn" onclick="exportData()" title="تصدير"><i class="fas fa-download"></i></button>
+      <button class="icon-btn" onclick="document.getElementById('importFile').click()" title="استيراد"><i class="fas fa-upload"></i></button>
       <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
     </div>
   </header>
 
-  <!-- TOAST -->
   <div class="toast" id="toast"></div>
 
-  <!-- PAGE 1: الشركات -->
+  <!-- PAGE 1 -->
   <section class="page active" id="page-companies">
     <div class="stats" id="statsBar"></div>
     <div class="panel">
@@ -398,32 +312,28 @@ tbody tr:hover{background:rgba(255,201,60,.04)}
     </div>
   </section>
 
-  <!-- PAGE 2: المعاملات -->
+  <!-- PAGE 2 -->
   <section class="page" id="page-transactions">
     <div class="panel">
       <div class="panel-head">
         <div class="ttl"><i class="fas fa-bolt"></i> إجراءات سريعة</div>
       </div>
       <div class="actions">
-        <div class="act act-ticket" onclick="openTrans('اصدار تذكرة')">
+        <div class="act act-ticket" onclick="openTransModal('اصدار تذكرة')">
           <span class="ico"><i class="fas fa-ticket-alt"></i></span>
-          <div class="lbl">تذكرة</div>
-          <div class="sub">إصدار تذكرة جديدة</div>
+          <div class="lbl">تذكرة</div><div class="sub">إصدار تذكرة</div>
         </div>
-        <div class="act act-fine" onclick="openTrans('غرامة')">
+        <div class="act act-fine" onclick="openTransModal('غرامة')">
           <span class="ico"><i class="fas fa-exclamation-triangle"></i></span>
-          <div class="lbl">غرامة</div>
-          <div class="sub">تسجيل غرامة</div>
+          <div class="lbl">غرامة</div><div class="sub">تسجيل غرامة</div>
         </div>
-        <div class="act act-refund" onclick="openRefund()">
+        <div class="act act-refund" onclick="openRefundModal()">
           <span class="ico"><i class="fas fa-undo-alt"></i></span>
-          <div class="lbl">استرجاع</div>
-          <div class="sub">استرجاع تذكرة</div>
+          <div class="lbl">استرجاع</div><div class="sub">استرجاع تذكرة</div>
         </div>
-        <div class="act act-payment" onclick="openTrans('تسليم دفعه')">
+        <div class="act act-payment" onclick="openTransModal('تسليم دفعه')">
           <span class="ico"><i class="fas fa-hand-holding-usd"></i></span>
-          <div class="lbl">تسليم دفعه</div>
-          <div class="sub">تسديد دفعة</div>
+          <div class="lbl">تسليم دفعه</div><div class="sub">تسديد دفعة</div>
         </div>
       </div>
     </div>
@@ -466,7 +376,7 @@ tbody tr:hover{background:rgba(255,201,60,.04)}
     </div>
   </section>
 
-  <!-- PAGE 3: الطباعة -->
+  <!-- PAGE 3 -->
   <section class="page" id="page-print">
     <div class="panel">
       <div class="panel-head">
@@ -475,9 +385,7 @@ tbody tr:hover{background:rgba(255,201,60,.04)}
       <div class="print-ctrl">
         <div class="fg">
           <label>اختر الشركة</label>
-          <select id="printCompany" onchange="previewPrint()">
-            <option value="all">جميع الشركات</option>
-          </select>
+          <select id="printCompany" onchange="previewPrint()"><option value="all">جميع الشركات</option></select>
         </div>
         <div class="fg">
           <label>العملة</label>
@@ -509,7 +417,7 @@ tbody tr:hover{background:rgba(255,201,60,.04)}
     <div class="modal-box">
       <button class="modal-close" onclick="closeM('mTrans')"><i class="fas fa-times"></i></button>
       <h2 id="mTransTitle"><i class="fas fa-ticket-alt"></i> معاملة</h2>
-      <div class="fg"><label>الشركة *</label><select id="mCompany"></select></div>
+      <div class="fg"><label>الشركة *</label><select id="mCompanySelect"></select></div>
       <div class="fg"><label>العملة *</label>
         <select id="mCurrency">
           <option value="دينار ليبي">🇱🇾 دينار ليبي (LYD)</option>
@@ -523,7 +431,7 @@ tbody tr:hover{background:rgba(255,201,60,.04)}
       <div class="fg"><label>التاريخ *</label><input type="date" id="mDate"></div>
       <div class="fg"><label>القيمة *</label><input type="number" id="mAmount" step="0.01" placeholder="0.00"></div>
       <div class="fg"><label>ملاحظة</label><input id="mNote" placeholder="اختياري"></div>
-      <button class="m-submit" onclick="saveTrans()"><i class="fas fa-check"></i> تأكيد</button>
+      <button class="m-submit" id="mTransSaveBtn" onclick="saveTrans()"><i class="fas fa-check"></i> تأكيد</button>
     </div>
   </div>
 
@@ -545,19 +453,18 @@ tbody tr:hover{background:rgba(255,201,60,.04)}
     </div>
   </div>
 
-  <!-- FAB -->
-  <button class="fab" id="fab"><i class="fas fa-plus"></i><span class="tip" id="fabTip">إضافة شركة</span></button>
+  <button class="fab" id="fab" onclick="fabAction()"><i class="fas fa-plus"></i><span class="tip" id="fabTip">إضافة شركة</span></button>
 
 </div>
 
 <script>
 /* =========================================================
-   SEED DATA — من الملفات المرفقة
+   SEED DATA
 ========================================================= */
 const SEED_COMPANIES = ['الهانوف','BAYTOCOM','مسار النماء','روضة الصفوة'];
 
 const SEED_TX = [
-  /* ============ الهانوف — LYD ============ */
+  /* الهانوف */
   {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'WASAN',d:'Istanbul',doc:'1',date:'2026-08-05',amt:3561,note:''},
   {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'عصام',d:'طرابلس تركيا',doc:'2',date:'2026-08-06',amt:4921,note:''},
   {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'SALAH',d:'اسطنبول',doc:'3',date:'2026-08-06',amt:1350,note:''},
@@ -577,7 +484,7 @@ const SEED_TX = [
   {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ehab',d:'İst',doc:'00',date:'2026-11-08',amt:4731.30,note:''},
   {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'تاشيرة',d:'اونلاین تركيا',doc:'',date:'2026-11-08',amt:868,note:''},
 
-  /* ============ BAYTOCOM — LYD ============ */
+  /* BAYTOCOM */
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'القصبي',d:'Ist',doc:'00',date:'2026-10-07',amt:3250,note:''},
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'القصبي',d:'Ist',doc:'00',date:'2026-10-07',amt:1285,note:''},
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل الحفي',d:'Ist',doc:'00',date:'2026-10-07',amt:2850,note:''},
@@ -589,12 +496,12 @@ const SEED_TX = [
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'EHAB',d:'Istn',doc:'00',date:'2026-10-13',amt:1285,note:''},
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ehab',d:'Istn',doc:'00',date:'2026-10-13',amt:2260,note:''},
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Emaad',d:'Ist',doc:'الاجنحة',date:'2026-10-15',amt:1330,note:''},
-  {c:'BAYTOCOM',t:'استرجاع',cur:'دينار ليبي',n:'Emaad (استرجاع)',d:'Ist',doc:'الاجنحة-R',date:'2026-10-15',amt:1330,note:'استرجاع تذكرة الاجنحة (صافي 1330)'},
+  {c:'BAYTOCOM',t:'استرجاع',cur:'دينار ليبي',n:'Emaad (استرجاع)',d:'Ist',doc:'الاجنحة-R',date:'2026-10-15',amt:1330,note:'استرجاع تذكرة (صافي 1330)'},
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل الحفي',d:'Ist',doc:'00',date:'2026-10-16',amt:2190,note:''},
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'ايهاب القصبي',d:'اسطنبول',doc:'00',date:'2026-10-19',amt:1285,note:''},
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل',d:'اسطنبول',doc:'00',date:'2026-10-19',amt:3760,note:''},
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'ناصر',d:'İst',doc:'4985',date:'2026-10-22',amt:2030,note:''},
-  {c:'BAYTOCOM',t:'استرجاع',cur:'دينار ليبي',n:'ناصر (استرجاع)',d:'İst',doc:'4985-R',date:'2026-10-22',amt:2030,note:'استرجاع تذكرة 4985 (صافي 2030)'},
+  {c:'BAYTOCOM',t:'استرجاع',cur:'دينار ليبي',n:'ناصر (استرجاع)',d:'İst',doc:'4985-R',date:'2026-10-22',amt:2030,note:'استرجاع (صافي 2030)'},
   {c:'BAYTOCOM',t:'غرامة',cur:'دينار ليبي',n:'ناصر',d:'İst',doc:'استرجاع',date:'2026-10-22',amt:580,note:''},
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Khalil',d:'İst',doc:'00',date:'2026-10-22',amt:1875,note:''},
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Smaael',d:'Sabeha',doc:'1730',date:'2026-10-22',amt:865,note:''},
@@ -626,12 +533,10 @@ const SEED_TX = [
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Esam',d:'İst',doc:'00',date:'2026-11-14',amt:1510,note:''},
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Esmael',d:'İst',doc:'00',date:'2026-11-14',amt:2030,note:''},
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Abd albare',d:'İst',doc:'00',date:'2026-11-14',amt:2030,note:''},
-
-  /* BAYTOCOM — USD */
   {c:'BAYTOCOM',t:'اصدار تذكرة',cur:'دولار',n:'شنطتين',d:'اسطنبول',doc:'Z7CX89',date:'2026-10-25',amt:525,note:''},
   {c:'BAYTOCOM',t:'تسليم دفعه',cur:'دولار',n:'عصام',d:'00',doc:'00',date:'2026-11-03',amt:525,note:''},
 
-  /* ============ مسار النماء — LYD ============ */
+  /* مسار النماء */
   {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'ايهاب القصبي',d:'Istn',doc:'2077/1',date:'2026-10-18',amt:1140,note:''},
   {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ehab qospi',d:'Sabeha/jadda',doc:'5809',date:'2026-10-18',amt:5364,note:''},
   {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'نجم الدين',d:'القاهرة',doc:'11191',date:'2026-10-19',amt:2445,note:''},
@@ -644,7 +549,7 @@ const SEED_TX = [
   {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'ناصر',d:'اسطنبول عودة',doc:'9092',date:'2026-10-22',amt:1230,note:''},
   {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'ناصر / مدسكاي',d:'عودة اسطنبول',doc:'6859/1',date:'2026-10-22',amt:1285,note:''},
   {c:'مسار النماء',t:'استرجاع',cur:'دينار ليبي',n:'نجم الدين (استرجاع)',d:'مصر عودة',doc:'-8277-R',date:'2026-10-22',amt:0,note:'استرجاع تذكرة 8277'},
-  {c:'مسار النماء',t:'استرجاع',cur:'دينار ليبي',n:'ناصر (استرجاع)',d:'اسطنبول عودة',doc:'9092-R',date:'2026-10-22',amt:1230,note:'استرجاع تذكرة 9092 (صافي 1230)'},
+  {c:'مسار النماء',t:'استرجاع',cur:'دينار ليبي',n:'ناصر (استرجاع)',d:'اسطنبول عودة',doc:'9092-R',date:'2026-10-22',amt:1230,note:'استرجاع (صافي 1230)'},
   {c:'مسار النماء',t:'غرامة',cur:'دينار ليبي',n:'ناصر',d:'استرجاع تذكرة',doc:'9092',date:'2026-10-22',amt:290,note:''},
   {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ehab',d:'İst',doc:'9142',date:'2026-10-22',amt:1230,note:''},
   {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'دبي',d:'دبي',doc:'0',date:'2026-10-22',amt:6599.69,note:''},
@@ -653,11 +558,9 @@ const SEED_TX = [
   {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'İsmaael',d:'İst',doc:'00',date:'2026-10-22',amt:1993,note:''},
   {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'İsmael',d:'İst',doc:'00',date:'2026-10-22',amt:8880,note:''},
   {c:'مسار النماء',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Anas',d:'İst',doc:'00',date:'2026-10-22',amt:8880,note:''},
-
-  /* مسار النماء — USD */
   {c:'مسار النماء',t:'غرامة',cur:'دولار',n:'نجم الدين',d:'مصر',doc:'00',date:'2026-10-29',amt:155,note:''},
 
-  /* ============ روضة الصفوة — LYD ============ */
+  /* روضة الصفوة */
   {c:'روضة الصفوة',t:'اصدار تذكرة',cur:'دينار ليبي',n:'بسام',d:'اسطنبول',doc:'00',date:'2026-10-27',amt:1285,note:''},
   {c:'روضة الصفوة',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل',d:'اسطنبول',doc:'00',date:'2026-10-29',amt:1285,note:''},
   {c:'روضة الصفوة',t:'اصدار تذكرة',cur:'دينار ليبي',n:'ايهاب',d:'اسطنبول',doc:'00',date:'2026-11-03',amt:2570,note:''},
@@ -677,9 +580,9 @@ let nextId = 1;
 let editId = null;
 let currentType = '';
 let refundId = null;
-const SEED_KEY = 'tarekpro_seeded_v1';
-const LS_CO = 'tarekpro_companies_v1';
-const LS_TX = 'tarekpro_transactions_v1';
+const SEED_KEY = 'tarekpro_seeded_v2';
+const LS_CO = 'tarekpro_companies_v2';
+const LS_TX = 'tarekpro_transactions_v2';
 
 /* =========================================================
    HELPERS
@@ -733,8 +636,8 @@ document.querySelectorAll('.nav button').forEach(b=>{
     document.getElementById(currentPage).classList.add('active');
     updateFab();
     if(currentPage==='page-companies')renderCo();
-    if(currentPage==='page-transactions'){fillSelects();renderTx();}
-    if(currentPage==='page-print'){fillPrint();previewPrint();}
+    if(currentPage==='page-transactions'){refreshAllSelects();renderTx();}
+    if(currentPage==='page-print'){fillPrintSelect();previewPrint();}
   };
 });
 
@@ -743,12 +646,18 @@ document.querySelectorAll('.nav button').forEach(b=>{
 ========================================================= */
 const fab=document.getElementById('fab');
 const fabTip=document.getElementById('fabTip');
+
 function updateFab(){
-  if(currentPage==='page-companies'){fabTip.textContent='إضافة شركة';fab.onclick=()=>openM('mCompany');}
-  else if(currentPage==='page-transactions'){fabTip.textContent='معاملة جديدة';fab.onclick=()=>openTrans('اصدار تذكرة');}
-  else{fabTip.textContent='طباعة الكشف';fab.onclick=doPrint;}
+  if(currentPage==='page-companies'){fabTip.textContent='إضافة شركة';}
+  else if(currentPage==='page-transactions'){fabTip.textContent='معاملة جديدة';}
+  else{fabTip.textContent='طباعة الكشف';}
 }
-fab.onclick=()=>openM('mCompany');
+
+function fabAction(){
+  if(currentPage==='page-companies')openM('mCompany');
+  else if(currentPage==='page-transactions')openTransModal('اصدار تذكرة');
+  else doPrint();
+}
 
 /* =========================================================
    MODAL
@@ -764,12 +673,12 @@ document.querySelectorAll('.modal').forEach(m=>{
 ========================================================= */
 function renderStats(){
   const bar=document.getElementById('statsBar');
-  let totalDebit={},totalCredit={};
+  const debitByCur={},creditByCur={};
   transactions.forEach(t=>{
-    if(!totalDebit[t.currency])totalDebit[t.currency]=0;
-    if(!totalCredit[t.currency])totalCredit[t.currency]=0;
-    if(t.type==='اصدار تذكرة'||t.type==='غرامة')totalDebit[t.currency]+=t.amount;
-    else totalCredit[t.currency]+=t.amount;
+    if(!debitByCur[t.currency])debitByCur[t.currency]=0;
+    if(!creditByCur[t.currency])creditByCur[t.currency]=0;
+    if(t.type==='اصدار تذكرة'||t.type==='غرامة')debitByCur[t.currency]+=t.amount;
+    else creditByCur[t.currency]+=t.amount;
   });
   let html='';
   const cards=[
@@ -781,8 +690,8 @@ function renderStats(){
   cards.forEach(c=>{
     html+=`<div class="stat ${c.cls}"><div class="ico"><i class="fas ${c.ico}"></i></div><div class="val">${c.val}</div><div class="lbl">${c.lbl}</div></div>`;
   });
-  Object.keys(totalDebit).forEach(cur=>{
-    const bal=totalDebit[cur]-totalCredit[cur];
+  Object.keys(debitByCur).forEach(cur=>{
+    const bal=debitByCur[cur]-creditByCur[cur];
     html+=`<div class="stat s-gold"><div class="ico"><i class="fas fa-coins"></i></div><div class="val" style="font-size:1rem">${sym(cur)}${Math.abs(bal).toFixed(0)}</div><div class="lbl">${bal>=0?'مدين':'دائن'} ${cur}</div></div>`;
   });
   bar.innerHTML=html;
@@ -796,7 +705,9 @@ function renderCo(){
   const grid=document.getElementById('coGrid');
   if(companies.length===0){
     grid.innerHTML=`<div class="add-card" onclick="openM('mCompany')"><i class="fas fa-plus-circle"></i><span>إضافة شركة</span></div>`;
-    document.getElementById('coCount').textContent='0';return;
+    document.getElementById('coCount').textContent='0';
+    refreshAllSelects();
+    return;
   }
   let html='';
   companies.forEach(co=>{
@@ -830,7 +741,7 @@ function renderCo(){
   html+=`<div class="add-card" onclick="openM('mCompany')"><i class="fas fa-plus-circle"></i><span>إضافة شركة</span></div>`;
   grid.innerHTML=html;
   document.getElementById('coCount').textContent=companies.length;
-  fillSelects();fillPrint();
+  refreshAllSelects();
 }
 
 function saveCo(){
@@ -852,35 +763,83 @@ function delCo(name){
 }
 
 /* =========================================================
-   TRANSACTIONS
+   SELECT REFRESH (مهم: تحديث كل القوائم)
 ========================================================= */
-function fillSelects(){
-  const mc=document.getElementById('mCompany');
-  if(mc){const cur=mc.value;mc.innerHTML='';companies.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;mc.appendChild(o);});if(companies.some(c=>c.name===cur))mc.value=cur;}
+function refreshAllSelects(){
+  // قائمة الشركات في نافذة المعاملة
+  const mc=document.getElementById('mCompanySelect');
+  if(mc){
+    const cur=mc.value;
+    mc.innerHTML='';
+    if(companies.length===0){
+      mc.innerHTML='<option value="">لا توجد شركات — أضف شركة أولاً</option>';
+    } else {
+      companies.forEach(c=>{
+        const o=document.createElement('option');
+        o.value=c.name;o.textContent=c.name;
+        mc.appendChild(o);
+      });
+      if(companies.some(c=>c.name===cur))mc.value=cur;
+    }
+  }
+  // قائمة فلتر الشركات
   const fc=document.getElementById('fCompany');
-  if(fc){const cur=fc.value;fc.innerHTML='<option value="all">جميع الشركات</option>';companies.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;fc.appendChild(o);});if(companies.some(c=>c.name===cur))fc.value=cur;}
+  if(fc){
+    const cur=fc.value;
+    fc.innerHTML='<option value="all">جميع الشركات</option>';
+    companies.forEach(c=>{
+      const o=document.createElement('option');
+      o.value=c.name;o.textContent=c.name;
+      fc.appendChild(o);
+    });
+    if(companies.some(c=>c.name===cur))fc.value=cur;
+  }
+  // قائمة طباعة الشركات
+  fillPrintSelect();
 }
 
-function openTrans(type){
-  if(!companies.length){toast('أضف شركة أولاً','error');return;}
+function fillPrintSelect(){
+  const sel=document.getElementById('printCompany');
+  if(!sel)return;
+  const cur=sel.value;
+  sel.innerHTML='<option value="all">جميع الشركات</option>';
+  companies.forEach(c=>{
+    const o=document.createElement('option');
+    o.value=c.name;o.textContent=c.name;
+    sel.appendChild(o);
+  });
+  if(companies.some(c=>c.name===cur))sel.value=cur;
+}
+
+/* =========================================================
+   TRANSACTIONS
+========================================================= */
+function openTransModal(type){
+  if(companies.length===0){
+    toast('أضف شركة أولاً','error');
+    openM('mCompany');
+    return;
+  }
   currentType=type;editId=null;
   const icons={'اصدار تذكرة':'fa-ticket-alt','غرامة':'fa-exclamation-triangle','تسليم دفعه':'fa-hand-holding-usd'};
   document.getElementById('mTransTitle').innerHTML=`<i class="fas ${icons[type]||'fa-plus'}"></i> ${type}`;
+  refreshAllSelects(); // مهم جداً: تحديث القائمة أولاً
+  document.getElementById('mCompanySelect').selectedIndex=0;
+  document.getElementById('mCurrency').value='دينار ليبي';
   document.getElementById('mName').value='';
   document.getElementById('mDest').value='';
   document.getElementById('mDoc').value='';
   document.getElementById('mDate').value=new Date().toISOString().split('T')[0];
   document.getElementById('mAmount').value='';
   document.getElementById('mNote').value='';
-  document.getElementById('mCurrency').value='دينار ليبي';
-  fillSelects();
-  document.querySelector('#mTrans .m-submit').innerHTML='<i class="fas fa-check"></i> تأكيد';
-  document.querySelector('#mTrans .m-submit').onclick=saveTrans;
+  const btn=document.getElementById('mTransSaveBtn');
+  btn.innerHTML='<i class="fas fa-check"></i> تأكيد';
+  btn.onclick=saveTrans;
   openM('mTrans');
 }
 
 function saveTrans(){
-  const c=document.getElementById('mCompany').value;
+  const c=document.getElementById('mCompanySelect').value;
   const cur=document.getElementById('mCurrency').value;
   const n=document.getElementById('mName').value.trim();
   const d=document.getElementById('mDest').value.trim();
@@ -888,7 +847,8 @@ function saveTrans(){
   const dt=document.getElementById('mDate').value;
   const amt=parseFloat(document.getElementById('mAmount').value);
   const note=document.getElementById('mNote').value.trim();
-  if(!c||!n||!doc||!dt||isNaN(amt)||amt<=0){toast('أكمل الحقول الأساسية','error');return;}
+  if(!c){toast('اختر الشركة','error');return;}
+  if(!n||!doc||!dt||isNaN(amt)||amt<=0){toast('أكمل الحقول الأساسية','error');return;}
 
   if(editId){
     const i=transactions.findIndex(t=>t.id===editId);
@@ -924,7 +884,7 @@ function renderTx(){
     const sign=(t.type==='استرجاع'||t.type==='تسليم دفعه')?'-':'+';
     const color=t.type==='اصدار تذكرة'?'var(--gold)':t.type==='غرامة'?'var(--red)':t.type==='استرجاع'?'var(--blue)':'var(--green)';
     const rb=t.refunded?' 🔄':'';
-    const rbtn=(t.type==='اصدار تذكرة'&&!t.refunded)?`<button class="bsm br" onclick="openRefund(${t.id})"><i class="fas fa-undo-alt"></i></button>`:'';
+    const rbtn=(t.type==='اصدار تذكرة'&&!t.refunded)?`<button class="bsm br" onclick="openRefundModal(${t.id})"><i class="fas fa-undo-alt"></i></button>`:'';
     html+=`<tr>
       <td>${i+1}</td><td><strong>${t.company}</strong></td>
       <td><span class="badge ${bc}">${t.type}${rb}</span></td>
@@ -948,8 +908,8 @@ function editTx(id){
   currentType=t.type;editId=id;
   const icons={'اصدار تذكرة':'fa-ticket-alt','غرامة':'fa-exclamation-triangle','استرجاع':'fa-undo-alt','تسليم دفعه':'fa-hand-holding-usd'};
   document.getElementById('mTransTitle').innerHTML=`<i class="fas ${icons[t.type]}"></i> تعديل: ${t.type}`;
-  fillSelects();
-  document.getElementById('mCompany').value=t.company;
+  refreshAllSelects();
+  document.getElementById('mCompanySelect').value=t.company;
   document.getElementById('mCurrency').value=t.currency;
   document.getElementById('mName').value=t.name;
   document.getElementById('mDest').value=t.destination;
@@ -957,7 +917,7 @@ function editTx(id){
   document.getElementById('mDate').value=t.date;
   document.getElementById('mAmount').value=t.amount;
   document.getElementById('mNote').value=t.note||'';
-  const btn=document.querySelector('#mTrans .m-submit');
+  const btn=document.getElementById('mTransSaveBtn');
   btn.innerHTML='<i class="fas fa-save"></i> تحديث';
   btn.onclick=saveTrans;
   openM('mTrans');
@@ -973,15 +933,17 @@ function delTx(id){
 /* =========================================================
    REFUND
 ========================================================= */
-function openRefund(tid){
+function openRefundModal(tid){
   const tickets=transactions.filter(t=>t.type==='اصدار تذكرة'&&!t.refunded);
   if(!tickets.length){toast('لا توجد تذاكر قابلة للاسترجاع','error');return;}
   const target=tid?transactions.find(t=>t.id===tid):tickets[0];
+  if(!target){toast('التذكرة غير موجودة','error');return;}
   refundId=target.id;
 
   const wrap=document.getElementById('rTicketWrap');
   wrap.innerHTML='';
   const sel=document.createElement('select');
+  sel.id='rTicketSelect';
   sel.style.cssText='width:100%;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:13px;padding:12px 16px;color:#fff;font-size:.9rem;outline:none;font-family:Cairo,sans-serif;';
   tickets.forEach(t=>{
     const o=document.createElement('option');o.value=t.id;
@@ -1009,10 +971,11 @@ function updateRefundDisplay(t){
 }
 
 document.getElementById('rAmount').addEventListener('input',function(){
-  const orig=parseFloat(document.getElementById('rOrig').textContent.replace(/[^\d.]/g,''))||0;
+  const origText=document.getElementById('rOrig').textContent;
+  const orig=parseFloat(origText.replace(/[^\d.]/g,''))||0;
   const v=parseFloat(this.value)||0;
   const diff=Math.max(0,orig-v);
-  const s=document.getElementById('rOrig').textContent.replace(/[\d.]/g,'');
+  const s=origText.replace(/[\d.]/g,'');
   document.getElementById('rNet').textContent=s+v.toFixed(2);
   document.getElementById('rDiff').textContent=s+diff.toFixed(2);
 });
@@ -1041,14 +1004,6 @@ function saveRefund(){
 /* =========================================================
    PRINT
 ========================================================= */
-function fillPrint(){
-  const sel=document.getElementById('printCompany');
-  const cur=sel.value;
-  sel.innerHTML='<option value="all">جميع الشركات</option>';
-  companies.forEach(c=>{const o=document.createElement('option');o.value=c.name;o.textContent=c.name;sel.appendChild(o);});
-  if(companies.some(c=>c.name===cur))sel.value=cur;
-}
-
 function previewPrint(){
   const co=document.getElementById('printCompany').value;
   const cur=document.getElementById('printCurrency').value;
@@ -1204,7 +1159,7 @@ function importData(e){
         if(!confirm('استبدال البيانات الحالية؟'))return;
         companies=d.companies;transactions=d.transactions;
         nextId=transactions.length?Math.max(...transactions.map(x=>x.id))+1:1;
-        save();renderCo();fillSelects();renderTx();fillPrint();previewPrint();
+        save();renderCo();refreshAllSelects();renderTx();previewPrint();
         toast('✅ استُوردت البيانات');
       } else toast('ملف غير صالح','error');
     } catch(err){toast('خطأ في الملف','error');}
@@ -1222,22 +1177,22 @@ document.addEventListener('keydown',e=>{
     if(e.key==='1'){document.querySelector('[data-page="page-companies"]').click();e.preventDefault();}
     if(e.key==='2'){document.querySelector('[data-page="page-transactions"]').click();e.preventDefault();}
     if(e.key==='3'){document.querySelector('[data-page="page-print"]').click();e.preventDefault();}
-    if(e.key==='n'){e.preventDefault();if(currentPage==='page-companies')openM('mCompany');else if(currentPage==='page-transactions')openTrans('اصدار تذكرة');}
+    if(e.key==='n'){e.preventDefault();fabAction();}
   }
 });
 
 /* =========================================================
-   INIT
+   INIT — تهيئة مضمونة
 ========================================================= */
-load();
-renderCo();
-fillSelects();
-renderTx();
-fillPrint();
-previewPrint();
-updateFab();
-
-console.log('%c✈️ TAREK PRO جاهز','color:#ffc93c;font-size:18px;font-weight:bold;');
+(function init(){
+  load();           // 1. تحميل البيانات
+  renderCo();       // 2. رسم الشركات + تحديث القوائم
+  refreshAllSelects(); // 3. تأكيد تحديث كل القوائم
+  renderTx();       // 4. رسم المعاملات
+  previewPrint();   // 5. معاينة الطباعة
+  updateFab();      // 6. تحديث الزر العائم
+  console.log('✅ TAREK PRO initialized', {companies:companies.length, transactions:transactions.length});
+})();
 </script>
 </body>
 </html>
