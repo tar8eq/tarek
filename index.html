@@ -1,468 +1,104 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TAREK PRO — نظام إدارة تذاكر الطيران</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f7f4"><title>TAREK PRO — إدارة التذاكر والحسابات</title>
 <style>
-:root{
-  --bg:#0a0f1e;--bg2:#111a2e;--panel:rgba(255,255,255,.05);--panel2:rgba(255,255,255,.02);
-  --border:rgba(255,255,255,.09);--gold:#ffc93c;--gold2:#e8a800;--blue:#4dabf7;
-  --green:#51cf66;--red:#ff6b6b;--text:#eef2fb;--muted:#8a98b8;
-  --shadow:0 20px 60px rgba(0,0,0,.5);--radius:24px;
-}
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Cairo','Segoe UI',Tahoma,sans-serif}
-html{scroll-behavior:smooth}
-body{
-  background:
-    radial-gradient(1200px 600px at 90% -10%,rgba(255,201,60,.12),transparent 55%),
-    radial-gradient(900px 500px at -10% 110%,rgba(34,211,238,.10),transparent 55%),
-    linear-gradient(160deg,var(--bg),var(--bg2));
-  min-height:100vh;color:var(--text);padding:20px;overflow-x:hidden;
-}
-body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
-  background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);
-  background-size:28px 28px;opacity:.5;}
-.app{position:relative;z-index:1;max-width:1440px;margin:0 auto}
-
-/* TOPBAR */
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
-  background:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
-  backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:26px;
-  padding:14px 26px;margin-bottom:24px;box-shadow:var(--shadow);
-  position:sticky;top:12px;z-index:100;}
-.brand{display:flex;align-items:center;gap:14px}
-.brand-icon{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;font-size:1.4rem;
-  box-shadow:0 8px 24px rgba(255,201,60,.35);animation:floatIcon 3.5s ease-in-out infinite;}
-@keyframes floatIcon{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-5deg)}}
-.brand h1{font-size:1.5rem;font-weight:800;
-  background:linear-gradient(135deg,var(--gold),#fff3c4,var(--gold2));
-  -webkit-background-clip:text;background-clip:text;color:transparent;}
-.brand span{font-size:.68rem;color:var(--muted);letter-spacing:.6px;display:block}
-.nav{display:flex;gap:6px;flex-wrap:wrap;background:rgba(0,0,0,.25);padding:5px;border-radius:60px;border:1px solid var(--border)}
-.nav button{background:transparent;border:none;color:#b8c3dc;padding:10px 20px;border-radius:60px;
-  font-size:.88rem;font-weight:700;cursor:pointer;transition:all .35s cubic-bezier(.2,.9,.3,1.3);
-  display:flex;align-items:center;gap:7px;font-family:'Cairo',sans-serif;}
-.nav button:hover{color:#fff;background:rgba(255,255,255,.06)}
-.nav button.active{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;
-  box-shadow:0 8px 22px rgba(255,201,60,.3);}
-.top-actions{display:flex;gap:8px}
-.icon-btn{width:42px;height:42px;border-radius:14px;border:1px solid var(--border);
-  background:rgba(255,255,255,.04);color:#b8c3dc;cursor:pointer;font-size:1rem;
-  display:flex;align-items:center;justify-content:center;transition:all .3s;}
-.icon-btn:hover{background:rgba(255,201,60,.12);color:var(--gold);border-color:rgba(255,201,60,.3);transform:translateY(-2px)}
-
-/* PAGES */
-.page{display:none;animation:pageIn .55s cubic-bezier(.2,.9,.3,1.2)}
-.page.active{display:block}
-@keyframes pageIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
-
-/* PANELS */
-.panel{background:linear-gradient(150deg,var(--panel),var(--panel2));
-  backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:var(--radius);
-  padding:26px;box-shadow:var(--shadow);margin-bottom:24px;}
-.panel-head{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
-.panel-head .ttl{font-size:1.35rem;font-weight:800;color:var(--gold);display:flex;align-items:center;gap:10px}
-.panel-head .ttl i{font-size:1.5rem}
-.panel-head .pill{margin-right:auto;font-size:.75rem;color:var(--muted);font-weight:700;
-  background:rgba(0,0,0,.35);padding:7px 16px;border-radius:40px;border:1px solid var(--border);}
-.panel-head .pill b{color:var(--gold);font-size:.85rem}
-
-/* STATS */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:24px}
-.stat{position:relative;overflow:hidden;border-radius:20px;padding:20px;
-  background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.01));
-  border:1px solid var(--border);transition:all .4s;}
-.stat:hover{transform:translateY(-4px);border-color:rgba(255,201,60,.3)}
-.stat .ico{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;margin-bottom:12px}
-.stat .val{font-size:1.5rem;font-weight:800;color:#fff}
-.stat .lbl{font-size:.75rem;color:var(--muted);margin-top:3px;font-weight:600}
-.s-gold .ico{background:rgba(255,201,60,.15);color:var(--gold)}
-.s-red .ico{background:rgba(255,107,107,.15);color:var(--red)}
-.s-green .ico{background:rgba(81,207,102,.15);color:var(--green)}
-.s-blue .ico{background:rgba(77,171,247,.15);color:var(--blue)}
-
-/* COMPANIES */
-.companies{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
-.co-card{position:relative;overflow:hidden;border-radius:22px;padding:22px;
-  background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.01));
-  border:1px solid var(--border);transition:all .45s cubic-bezier(.2,.9,.3,1.3);}
-.co-card:hover{transform:translateY(-6px);border-color:rgba(255,201,60,.35);box-shadow:0 22px 50px rgba(0,0,0,.4)}
-.co-card .co-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.co-card .co-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;font-size:1.2rem;flex-shrink:0}
-.co-card .co-name{font-size:1.1rem;font-weight:800;color:#fff;line-height:1.2}
-.co-card .co-meta{font-size:.7rem;color:var(--muted);margin-top:2px}
-.co-card .co-actions{position:absolute;top:14px;left:14px;display:flex;gap:6px}
-.co-card .co-actions button{width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;font-size:.75rem;transition:all .3s}
-.co-card .del-b{background:rgba(255,107,107,.15);color:var(--red)}
-.co-card .del-b:hover{background:var(--red);color:#fff;transform:rotate(90deg)}
-.co-card .bal-table{background:rgba(0,0,0,.3);border-radius:14px;padding:10px;border:1px solid var(--border)}
-.co-card .bal-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;
-  border-bottom:1px dashed rgba(255,255,255,.06);font-size:.78rem;}
-.co-card .bal-row:last-child{border-bottom:none}
-.co-card .bal-row .cur{color:#c3cde6;font-weight:600;display:flex;align-items:center;gap:5px}
-.co-card .bal-row .val{font-weight:700;display:flex;gap:6px;font-size:.72rem}
-.co-card .bal-row .d{color:var(--red)}
-.co-card .bal-row .c{color:var(--green)}
-.co-card .bal-row .b{color:var(--gold)}
-.co-card .empty-bal{font-size:.75rem;color:var(--muted);text-align:center;padding:10px}
-
-/* ADD CARD */
-.add-card{border:2px dashed rgba(255,201,60,.35);border-radius:22px;min-height:200px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
-  cursor:pointer;transition:all .4s;background:linear-gradient(150deg,rgba(255,201,60,.06),transparent);}
-.add-card:hover{border-color:var(--gold);background:rgba(255,201,60,.1);transform:translateY(-5px)}
-.add-card i{font-size:2.6rem;color:var(--gold)}
-.add-card span{color:var(--gold);font-weight:700;font-size:1rem}
-
-/* ACTIONS */
-.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
-.act{position:relative;overflow:hidden;cursor:pointer;border-radius:20px;padding:24px 16px;
-  text-align:center;border:2px solid var(--border);
-  background:linear-gradient(150deg,rgba(255,255,255,.06),rgba(255,255,255,.01));
-  transition:all .45s cubic-bezier(.2,.9,.3,1.3);}
-.act:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 22px 45px rgba(0,0,0,.4)}
-.act .ico{font-size:2.4rem;display:block;margin-bottom:10px;transition:transform .4s}
-.act:hover .ico{transform:scale(1.15) rotate(-6deg)}
-.act .lbl{font-weight:800;font-size:1.05rem;color:#fff}
-.act .sub{font-size:.72rem;color:var(--muted);margin-top:4px}
-.act-ticket{border-color:rgba(255,201,60,.25)}.act-ticket .ico{color:var(--gold)}
-.act-ticket:hover{border-color:var(--gold);background:rgba(255,201,60,.06)}
-.act-fine{border-color:rgba(255,107,107,.25)}.act-fine .ico{color:var(--red)}
-.act-fine:hover{border-color:var(--red);background:rgba(255,107,107,.06)}
-.act-refund{border-color:rgba(77,171,247,.25)}.act-refund .ico{color:var(--blue)}
-.act-refund:hover{border-color:var(--blue);background:rgba(77,171,247,.06)}
-.act-payment{border-color:rgba(81,207,102,.25)}.act-payment .ico{color:var(--green)}
-.act-payment:hover{border-color:var(--green);background:rgba(81,207,102,.06)}
-
-/* FILTERS */
-.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px;
-  border-radius:16px;background:rgba(0,0,0,.25);border:1px solid var(--border);margin-bottom:16px;}
-.filters select,.filters input{background:rgba(0,0,0,.4);border:1px solid var(--border);border-radius:40px;
-  padding:9px 16px;color:#fff;outline:none;font-size:.85rem;font-family:'Cairo',sans-serif;transition:all .3s;}
-.filters select:focus,.filters input:focus{border-color:var(--gold);box-shadow:0 0 16px rgba(255,201,60,.15)}
-.filters input{flex:1;min-width:160px}
-
-/* TABLE */
-.tbl-wrap{overflow-x:auto;border-radius:16px;background:rgba(0,0,0,.2);padding:5px;border:1px solid var(--border)}
-table{width:100%;border-collapse:collapse;font-size:.8rem;min-width:1050px}
-thead{background:rgba(255,201,60,.08)}
-th{padding:12px 10px;text-align:right;color:var(--gold);font-weight:700;border-bottom:2px solid rgba(255,201,60,.15);white-space:nowrap;font-size:.78rem}
-td{padding:10px;border-bottom:1px solid rgba(255,255,255,.04);color:#dfe7f5;vertical-align:middle}
-tbody tr{transition:background .2s}
-tbody tr:hover{background:rgba(255,201,60,.04)}
-.badge{padding:3px 12px;border-radius:60px;font-size:.65rem;font-weight:700;display:inline-block;white-space:nowrap}
-.b-issue{background:rgba(255,201,60,.18);color:var(--gold)}
-.b-fine{background:rgba(255,107,107,.18);color:var(--red)}
-.b-refund{background:rgba(77,171,247,.18);color:var(--blue)}
-.b-payment{background:rgba(81,207,102,.18);color:var(--green)}
-.cur-badge{padding:2px 10px;border-radius:40px;font-size:.64rem;font-weight:600;background:rgba(255,255,255,.07);color:#a9b5d1;white-space:nowrap}
-.btns{display:flex;gap:5px;flex-wrap:wrap}
-.bsm{padding:5px 10px;font-size:.68rem;border-radius:40px;border:none;cursor:pointer;font-weight:700;transition:all .2s;font-family:'Cairo',sans-serif}
-.be{background:var(--blue);color:#fff}.be:hover{background:#339af0;transform:scale(1.08)}
-.bd{background:var(--red);color:#fff}.bd:hover{background:#e03131;transform:scale(1.08)}
-.br{background:var(--gold);color:#0a0f1e}.br:hover{background:var(--gold2);transform:scale(1.08)}
-
-/* BUTTONS */
-.btn{padding:11px 24px;border:none;border-radius:60px;font-weight:700;cursor:pointer;
-  transition:all .3s;display:inline-flex;align-items:center;gap:7px;font-size:.9rem;font-family:'Cairo',sans-serif;}
-.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;box-shadow:0 10px 26px rgba(255,201,60,.25)}
-.btn-gold:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(255,201,60,.4)}
-.btn-green{background:linear-gradient(135deg,var(--green),#2b8a3e);color:#fff;box-shadow:0 10px 26px rgba(81,207,102,.25)}
-.btn-green:hover{transform:translateY(-3px);box-shadow:0 16px 36px rgba(81,207,102,.4)}
-
-/* MODAL */
-.modal{display:none;position:fixed;inset:0;background:rgba(3,8,18,.78);backdrop-filter:blur(10px);
-  z-index:1000;justify-content:center;align-items:center;padding:18px;}
-.modal.active{display:flex;animation:mFade .3s ease}
-@keyframes mFade{from{opacity:0}to{opacity:1}}
-.modal-box{background:linear-gradient(150deg,#131f38,#0b1425);border-radius:24px;padding:32px;width:100%;
-  max-width:600px;border:1px solid rgba(255,201,60,.2);box-shadow:0 30px 70px rgba(0,0,0,.7);
-  position:relative;max-height:92vh;overflow-y:auto;animation:mPop .4s cubic-bezier(.2,.9,.3,1.3);}
-@keyframes mPop{from{opacity:0;transform:scale(.94) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
-.modal-box::-webkit-scrollbar{width:6px}
-.modal-box::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
-.modal-close{position:absolute;top:14px;left:16px;width:36px;height:36px;border-radius:50%;border:none;
-  background:rgba(255,107,107,.15);color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;
-  transition:all .3s;font-size:1.1rem;}
-.modal-close:hover{background:var(--red);color:#fff;transform:rotate(90deg)}
-.modal-box h2{color:var(--gold);font-size:1.4rem;margin-bottom:20px;display:flex;align-items:center;gap:10px}
-.fg{margin-bottom:15px}
-.fg label{display:block;color:#c3cde6;font-weight:600;margin-bottom:5px;font-size:.83rem}
-.fg input,.fg select{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:13px;
-  padding:12px 16px;color:#fff;font-size:.92rem;outline:none;transition:all .3s;font-family:'Cairo',sans-serif;}
-.fg input:focus,.fg select:focus{border-color:var(--gold);box-shadow:0 0 18px rgba(255,201,60,.12)}
-.fg select option{background:#131f38;color:#fff}
-.m-submit{width:100%;padding:14px;border:none;border-radius:60px;font-weight:800;font-size:.98rem;cursor:pointer;
-  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;transition:all .3s;margin-top:6px;
-  font-family:'Cairo',sans-serif;}
-.m-submit:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(255,201,60,.35)}
-.m-submit.blue{background:linear-gradient(135deg,var(--blue),#1864ab);color:#fff}
-.m-submit.blue:hover{box-shadow:0 14px 34px rgba(77,171,247,.35)}
-
-/* REFUND SUMMARY */
-.ref-sum{background:rgba(0,0,0,.3);border-radius:14px;padding:14px;margin:10px 0;border:1px solid rgba(255,201,60,.12)}
-.ref-sum .r{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.05);font-size:.85rem}
-.ref-sum .r:last-child{border-bottom:none}
-.ref-sum .l{color:var(--muted)}
-.ref-sum .v{font-weight:700}
-.ref-sum .v.orig{color:var(--gold)}
-.ref-sum .v.net{color:var(--blue)}
-.ref-sum .v.diff{color:var(--red)}
-
-/* PRINT PREVIEW */
-.print-ctrl{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:18px;align-items:flex-end}
-.print-ctrl .fg{flex:1;min-width:220px;margin-bottom:0}
-.print-prev{background:#fff;border-radius:16px;padding:5px;color:#222;min-height:200px}
-
-/* FAB */
-.fab{position:fixed;bottom:26px;left:26px;z-index:80;width:60px;height:60px;border-radius:50%;
-  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0f1e;font-size:1.4rem;
-  box-shadow:0 14px 35px rgba(255,201,60,.45);transition:all .35s cubic-bezier(.2,.9,.3,1.3);}
-.fab:hover{transform:translateY(-5px) scale(1.08);box-shadow:0 20px 45px rgba(255,201,60,.6)}
-.fab .tip{position:absolute;right:72px;white-space:nowrap;background:#0d1628;color:#fff;
-  padding:8px 16px;border-radius:40px;font-size:.78rem;border:1px solid var(--border);
-  opacity:0;pointer-events:none;transform:translateX(10px);transition:all .3s;font-weight:600;}
-.fab:hover .tip{opacity:1;transform:translateX(0)}
-
-/* TOAST */
-.toast{position:fixed;bottom:28px;right:28px;z-index:9999;padding:14px 24px;border-radius:60px;
-  background:rgba(10,16,30,.96);backdrop-filter:blur(12px);border:1px solid var(--border);
-  border-right:5px solid var(--gold);color:#fff;font-weight:600;font-size:.88rem;
-  box-shadow:0 14px 40px rgba(0,0,0,.55);transform:translateX(130%);
-  transition:transform .5s cubic-bezier(.2,.9,.3,1.3);max-width:90vw;}
-.toast.show{transform:translateX(0)}
-.toast.success{border-right-color:var(--green)}
-.toast.error{border-right-color:var(--red)}
-.toast.info{border-right-color:var(--blue)}
-
-::-webkit-scrollbar{width:7px;height:7px}
-::-webkit-scrollbar-track{background:rgba(255,255,255,.02)}
-::-webkit-scrollbar-thumb{background:var(--gold);border-radius:10px}
-
-@media(max-width:768px){
-  body{padding:12px}
-  .topbar{padding:12px 16px;border-radius:20px;top:8px}
-  .brand h1{font-size:1.2rem}.brand span{display:none}
-  .nav{width:100%;justify-content:center}
-  .nav button{font-size:.75rem;padding:8px 12px}
-  .panel{padding:18px;border-radius:18px}
-  .companies{grid-template-columns:1fr 1fr;gap:12px}
-  .actions{grid-template-columns:1fr 1fr;gap:10px}
-  .fab{width:54px;height:54px;bottom:16px;left:16px;font-size:1.25rem}
-  .modal-box{padding:22px;border-radius:20px}
-  table{font-size:.7rem}
-  th,td{padding:7px 5px}
-  .bsm{padding:4px 8px;font-size:.6rem}
-  .stats{grid-template-columns:1fr 1fr}
-}
-@media print{
-  body{background:#fff!important;padding:0;color:#222}
-  body::before{display:none}
-  .topbar,.filters,.actions,.btns,.print-ctrl,.fab,.toast,.modal,.stats,.no-print{display:none!important}
-  .page{display:none!important}
-  #page-print{display:block!important}
-  .panel{background:#fff!important;box-shadow:none!important;border:none!important;padding:0}
-  .panel-head{display:none}
-  .print-prev{background:#fff;padding:0}
-}
+:root{--bg:#f4f6f2;--paper:#fff;--ink:#172b27;--muted:#71817b;--line:#e4eae5;--green:#1e6654;--green2:#2f846c;--mint:#e4f2eb;--orange:#c36a3b;--orangebg:#fff0e7;--blue:#477c9e;--bluebg:#eaf3f8;--red:#bd554e;--redbg:#fff0ee;--shadow:0 12px 32px #17392a0d;--r:18px}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal","Cairo",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #68a88c66;outline-offset:2px}.app{min-height:100vh}.shell{max-width:1440px;margin:auto;padding:24px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px}.sidebar{position:sticky;top:20px;align-self:start;height:calc(100vh - 40px);min-height:540px;padding:20px 14px;background:var(--paper);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 24px}.brandmark{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:var(--green);color:#fff;font-size:22px;box-shadow:0 8px 18px #1e66542b}.brand h1{margin:0;font-size:18px;letter-spacing:.2px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.nav-label{font-size:10px;color:#9aa7a0;font-weight:800;padding:9px 12px 7px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#687a73;padding:12px;border-radius:12px;text-align:right;display:flex;align-items:center;gap:11px;font-weight:700;font-size:14px;transition:.2s}.nav button:hover{background:#f4f7f4;color:var(--green)}.nav button.active{background:var(--mint);color:var(--green)}.nav-icon{width:22px;text-align:center;font-size:17px}.sidebar-note{margin-top:auto;padding:13px;border-radius:14px;background:#f6f8f6;color:var(--muted);font-size:11px;line-height:1.8}.sidebar-note strong{color:var(--green);display:block;font-size:12px}.main{min-width:0}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}.mobile-brand{display:none}.page-intro h2{font-size:23px;margin:0 0 3px}.page-intro p{margin:0;color:var(--muted);font-size:13px}.top-actions{display:flex;gap:8px;align-items:center}.button{border:1px solid var(--line);border-radius:11px;padding:10px 14px;background:#fff;color:var(--ink);font-weight:700;display:inline-flex;align-items:center;gap:7px;justify-content:center;transition:.18s;white-space:nowrap}.button:hover{border-color:#b8cdc1;transform:translateY(-1px)}.button.primary{background:var(--green);color:#fff;border-color:var(--green)}.button.primary:hover{background:var(--green2)}.button.subtle{background:#f7f9f7}.button.danger{color:var(--red);background:#fff;border-color:#f1d6d3}.button.small{font-size:12px;padding:7px 10px}.icon-button{width:39px;height:39px;padding:0;border:1px solid var(--line);border-radius:11px;background:#fff;color:#52645c}.page{display:none;animation:appear .24s ease}.page.active{display:block}@keyframes appear{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}.hero{background:var(--green);color:#fff;border-radius:22px;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:17px;position:relative;overflow:hidden}.hero:after{content:"✈";position:absolute;left:24%;top:-38px;font-size:150px;color:#ffffff0a;transform:rotate(-14deg)}.hero-copy{position:relative;z-index:1}.hero-kicker{color:#c6e4d7;font-size:12px;font-weight:700;margin-bottom:7px}.hero h3{font-size:21px;line-height:1.5;margin:0 0 4px}.hero p{font-size:13px;color:#e0eee7;margin:0}.hero .button{position:relative;z-index:1;background:#fff;color:var(--green);border-color:#fff}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:17px}.stat{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);min-width:0}.stat-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:700}.stat-icon{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--mint);color:var(--green);font-size:16px}.stat-value{font-size:24px;font-weight:800;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stat-foot{font-size:11px;color:#96a29c;margin-top:2px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:19px;margin-bottom:16px;box-shadow:var(--shadow)}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.panel-head h3{font-size:16px;margin:0}.panel-head p{font-size:12px;color:var(--muted);margin:3px 0 0}.count{background:#f1f5f2;padding:5px 10px;border-radius:20px;color:var(--green);font-size:12px;font-weight:800;white-space:nowrap}.companies{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px}.co-card{border:1px solid var(--line);border-radius:15px;padding:15px;transition:.2s;background:linear-gradient(150deg,#fff,#fbfcfb)}.co-card:hover{border-color:#bbd2c4;transform:translateY(-2px)}.co-top{display:flex;align-items:center;gap:11px}.co-icon{width:40px;height:40px;border-radius:13px;background:var(--mint);color:var(--green);display:grid;place-items:center;font-size:18px}.co-name{font-weight:800;font-size:14px;overflow-wrap:anywhere}.co-meta{color:var(--muted);font-size:11px;margin-top:2px}.co-actions{margin-right:auto;display:flex;gap:5px}.mini-icon{border:0;background:#f4f6f4;color:#75837d;width:29px;height:29px;border-radius:9px}.mini-icon:hover{color:var(--red);background:var(--redbg)}.balance-list{margin-top:13px;padding-top:9px;border-top:1px solid #edf0ed;display:grid;gap:7px}.balance-row{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px}.balance-row span:first-child{color:var(--muted)}.balance-row strong{color:var(--green);font-variant-numeric:tabular-nums}.empty{text-align:center;color:var(--muted);padding:28px 14px;border:1px dashed var(--line);border-radius:14px;font-size:13px}.quick-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.quick{border:1px solid var(--line);border-radius:15px;padding:15px;background:#fff;text-align:right;display:flex;align-items:center;gap:12px;color:var(--ink);transition:.2s}.quick:hover{border-color:#b8cdc1;transform:translateY(-2px);box-shadow:var(--shadow)}.quick .qicon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;font-size:18px;flex-shrink:0}.quick strong{display:block;font-size:13px}.quick small{display:block;color:var(--muted);font-size:11px;margin-top:2px}.q-ticket .qicon{background:#fff3e8;color:var(--orange)}.q-fine .qicon{background:var(--redbg);color:var(--red)}.q-refund .qicon{background:var(--bluebg);color:var(--blue)}.q-payment .qicon{background:var(--mint);color:var(--green)}.filters{display:grid;grid-template-columns:repeat(5,minmax(110px,1fr));gap:8px;margin-bottom:14px}.control{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:10px 11px;min-width:0}.control::placeholder{color:#9aa69f}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:13px}table{width:100%;border-collapse:collapse;min-width:830px;font-size:12px}th{background:#f5f8f5;color:#6d7e75;text-align:right;font-size:11px;padding:11px 10px;white-space:nowrap;font-weight:800}td{padding:10px;border-top:1px solid #edf0ed;vertical-align:middle}tbody tr:hover{background:#fafcfb}.type-pill{display:inline-flex;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:800;white-space:nowrap}.type-ticket{background:#fff2e5;color:#a95c2c}.type-fine{background:var(--redbg);color:var(--red)}.type-refund{background:var(--bluebg);color:var(--blue)}.type-payment{background:var(--mint);color:var(--green)}.money{font-weight:800;white-space:nowrap;direction:ltr;display:inline-block}.money.debit{color:var(--orange)}.money.credit{color:var(--green)}.date-cell{white-space:nowrap;color:#53655d;font-variant-numeric:tabular-nums}.row-actions{display:flex;gap:5px}.empty-row{text-align:center!important;color:var(--muted);padding:35px!important}.transaction-cards{display:none}.tx-card{border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:9px;background:#fff}.tx-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.tx-card-name{font-weight:800;font-size:14px}.tx-card-company{font-size:11px;color:var(--muted);margin-top:2px}.tx-card-mid{display:flex;flex-wrap:wrap;gap:7px 12px;margin:10px 0;color:#697a72;font-size:11px}.tx-card-bottom{border-top:1px solid #edf0ed;padding-top:9px;display:flex;align-items:center;justify-content:space-between;gap:8px}.statement-controls{display:grid;grid-template-columns:1fr 1fr auto;gap:9px;align-items:end;margin-bottom:15px}.field label{display:block;font-size:12px;font-weight:800;color:#697a72;margin-bottom:6px}.statement{border:1px solid var(--line);border-radius:13px;padding:16px;overflow:auto}.statement-title{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:2px solid var(--green);padding-bottom:12px;margin-bottom:14px}.statement-title h3{margin:0;font-size:17px}.statement-title span{font-size:11px;color:var(--muted)}.balance-strip{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.balance-chip{background:#f3f7f4;border-radius:10px;padding:8px 11px;font-size:11px}.balance-chip strong{color:var(--green)}.mobile-nav{display:none}.modal{position:fixed;inset:0;background:#142b25a6;backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}.modal.open{display:flex}.modal-box{width:min(100%,560px);max-height:92dvh;overflow:auto;background:#fff;border-radius:20px;padding:21px;box-shadow:0 24px 70px #142b2540;animation:pop .2s ease}@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.modal-head h3{margin:0;font-size:18px}.close{border:0;width:35px;height:35px;border-radius:10px;background:#f2f5f2;color:#60736a;font-size:18px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.field{margin-bottom:12px}.field.full{grid-column:1/-1}.modal-actions{display:flex;gap:8px;margin-top:5px}.modal-actions>*{flex:1}.toast{position:fixed;bottom:25px;left:25px;z-index:100;background:#17382e;color:#fff;padding:12px 17px;border-radius:12px;box-shadow:var(--shadow);font-size:13px;opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:none}.toast.error{background:#963e38}.privacy-note{color:var(--muted);font-size:11px;line-height:1.7}.no-results{padding:26px;text-align:center;color:var(--muted)}
+@media(max-width:1000px){.shell{grid-template-columns:190px minmax(0,1fr);gap:16px;padding:16px}.quick-actions{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){body{font-size:14px}.shell{display:block;padding:13px 13px calc(82px + env(safe-area-inset-bottom))}.sidebar{display:none}.mobile-brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px}.mobile-brand .brandmark{width:35px;height:35px;border-radius:11px;font-size:17px}.topbar{align-items:center;margin-bottom:16px;gap:8px}.page-intro h2{font-size:20px}.page-intro p{font-size:11px}.top-actions{gap:6px}.top-actions .button{padding:9px 10px;font-size:11px}.top-actions .button .hide-mobile{display:none}.hero{padding:18px;border-radius:17px;margin-bottom:12px;align-items:flex-start}.hero h3{font-size:17px}.hero p{font-size:11px;max-width:230px}.hero .button{padding:8px 10px;font-size:11px}.stats{gap:8px;margin-bottom:12px}.stat{padding:12px;border-radius:14px}.stat-head{font-size:10px}.stat-icon{width:29px;height:29px;font-size:14px}.stat-value{font-size:20px;margin-top:8px}.stat-foot{font-size:10px}.panel{padding:14px;border-radius:16px;margin-bottom:12px}.panel-head{margin-bottom:12px}.panel-head h3{font-size:14px}.panel-head p{font-size:10px}.quick-actions{gap:8px}.quick{padding:11px 9px;border-radius:13px;gap:8px}.quick .qicon{width:34px;height:34px;border-radius:11px;font-size:16px}.quick strong{font-size:12px}.quick small{font-size:10px}.companies{grid-template-columns:1fr;gap:8px}.co-card{padding:12px}.filters{grid-template-columns:1fr 1fr;gap:7px}.filters .search{grid-column:1/-1}.control{padding:9px;font-size:12px}.table-wrap{display:none}.transaction-cards{display:block}.statement-controls{grid-template-columns:1fr 1fr}.statement-controls .button{grid-column:1/-1}.statement{padding:11px}.statement-title h3{font-size:14px}.statement-title span{font-size:10px}.statement table{min-width:690px}.mobile-nav{position:fixed;display:grid;grid-template-columns:repeat(3,1fr);bottom:0;left:0;right:0;z-index:20;padding:7px 10px calc(7px + env(safe-area-inset-bottom));background:#ffffffed;backdrop-filter:blur(14px);border-top:1px solid var(--line)}.mobile-nav button{border:0;background:transparent;color:#7b8982;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px;font-size:10px;font-weight:800}.mobile-nav button.active{color:var(--green)}.mobile-nav .nav-icon{font-size:17px}.modal{padding:9px;align-items:flex-end}.modal-box{border-radius:19px 19px 12px 12px;padding:17px;max-height:91dvh}.form-grid{grid-template-columns:1fr 1fr;gap:0 9px}.toast{bottom:calc(78px + env(safe-area-inset-bottom));left:12px;right:12px;text-align:center}}
+@media(max-width:390px){.top-actions .button{padding:8px}.page-intro p{max-width:165px}.hero .button{font-size:10px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+@media print{body{background:#fff}.shell{display:block;padding:0;max-width:none}.sidebar,.topbar,.mobile-nav,.hero,.stats,.filters,.panel-head .no-print,.no-print,.toast{display:none!important}.page{display:none!important}#page-statement{display:block!important}.panel,.statement{border:0;box-shadow:none;padding:0}.statement-title{margin-top:15px}table{min-width:0!important;font-size:9px}th,td{padding:5px}.statement-controls{display:none}.balance-strip{break-inside:avoid}}
 </style>
 </head>
 <body>
-
-<div class="app">
-
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="brandmark">✈</div><div><h1>TAREK PRO</h1><small>إدارة التذاكر والحسابات</small></div></div>
+  <div class="nav-label">القائمة الرئيسية</div>
+  <nav class="nav" id="sideNav">
+    <button class="active" data-page="page-home"><span class="nav-icon">▦</span>لوحة التحكم</button>
+    <button data-page="page-transactions"><span class="nav-icon">▤</span>سجل المعاملات</button>
+    <button data-page="page-statement"><span class="nav-icon">▧</span>كشف الحساب</button>
+  </nav>
+  <div class="sidebar-note"><strong>بياناتك محفوظة على هذا الجهاز</strong>استخدم التصدير دوريًا لحفظ نسخة احتياطية، والاستيراد لاستعادتها.</div>
+</aside>
+<main class="main">
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon"><i class="fas fa-plane-departure"></i></div>
-      <div>
-        <h1>TAREK PRO</h1>
-        <span>نظام إدارة تذاكر الطيران</span>
-      </div>
-    </div>
-    <nav class="nav" id="mainNav">
-      <button class="active" data-page="page-companies"><i class="fas fa-building"></i> الشركات</button>
-      <button data-page="page-transactions"><i class="fas fa-receipt"></i> المعاملات</button>
-      <button data-page="page-print"><i class="fas fa-print"></i> كشف الحساب</button>
-    </nav>
+    <div class="mobile-brand"><div class="brandmark">✈</div><span>TAREK PRO</span></div>
+    <div class="page-intro"><h2 id="pageTitle">لوحة التحكم</h2><p id="pageSubtitle">ملخص حسابات الشركات وحركة المعاملات</p></div>
     <div class="top-actions">
-      <button class="icon-btn" onclick="exportData()" title="تصدير"><i class="fas fa-download"></i></button>
-      <button class="icon-btn" onclick="document.getElementById('importFile').click()" title="استيراد"><i class="fas fa-upload"></i></button>
-      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="button" onclick="exportData()" title="حفظ نسخة احتياطية">⇩ <span class="hide-mobile">تصدير</span></button>
+      <button class="button" onclick="document.getElementById('importFile').click()" title="استعادة نسخة احتياطية">⇧ <span class="hide-mobile">استيراد</span></button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden onchange="importData(event)">
     </div>
   </header>
 
-  <div class="toast" id="toast"></div>
-
-  <!-- PAGE 1 -->
-  <section class="page active" id="page-companies">
-    <div class="stats" id="statsBar"></div>
-    <div class="panel">
-      <div class="panel-head">
-        <div class="ttl"><i class="fas fa-building"></i> شركات الطيران</div>
-        <span class="pill"><b id="coCount">0</b> شركة</span>
+  <section class="page active" id="page-home">
+    <div class="hero"><div class="hero-copy"><div class="hero-kicker">نظرة عامة على حساباتك</div><h3>كل معاملاتك، مرتبة وواضحة.</h3><p>أضف عملية بتاريخها الصحيح، وستظهر في موضعها الزمني تلقائيًا.</p></div><button class="button" onclick="openTransModal('اصدار تذكرة')">＋ معاملة جديدة</button></div>
+    <div class="stats" id="stats"></div>
+    <section class="panel"><div class="panel-head"><div><h3>إجراء سريع</h3><p>اختر نوع العملية التي تريد تسجيلها</p></div></div>
+      <div class="quick-actions">
+        <button class="quick q-ticket" onclick="openTransModal('اصدار تذكرة')"><span class="qicon">▣</span><span><strong>إصدار تذكرة</strong><small>تسجيل تذكرة جديدة</small></span></button>
+        <button class="quick q-fine" onclick="openTransModal('غرامة')"><span class="qicon">!</span><span><strong>غرامة</strong><small>إضافة رسوم أو غرامة</small></span></button>
+        <button class="quick q-refund" onclick="openRefundModal()"><span class="qicon">↶</span><span><strong>استرجاع</strong><small>تسجيل استرجاع تذكرة</small></span></button>
+        <button class="quick q-payment" onclick="openTransModal('تسليم دفعه')"><span class="qicon">↙</span><span><strong>تسليم دفعة</strong><small>تسجيل مبلغ مدفوع</small></span></button>
       </div>
-      <div class="companies" id="coGrid"></div>
-    </div>
+    </section>
+    <section class="panel"><div class="panel-head"><div><h3>الشركات</h3><p>الرصيد الحالي موزع حسب العملة</p></div><span class="count" id="companyCount">0 شركة</span><button class="button small primary" onclick="openCompanyModal()">＋ إضافة شركة</button></div><div class="companies" id="companyGrid"></div></section>
   </section>
 
-  <!-- PAGE 2 -->
   <section class="page" id="page-transactions">
-    <div class="panel">
-      <div class="panel-head">
-        <div class="ttl"><i class="fas fa-bolt"></i> إجراءات سريعة</div>
-      </div>
-      <div class="actions">
-        <div class="act act-ticket" onclick="openTransModal('اصدار تذكرة')">
-          <span class="ico"><i class="fas fa-ticket-alt"></i></span>
-          <div class="lbl">تذكرة</div><div class="sub">إصدار تذكرة</div>
-        </div>
-        <div class="act act-fine" onclick="openTransModal('غرامة')">
-          <span class="ico"><i class="fas fa-exclamation-triangle"></i></span>
-          <div class="lbl">غرامة</div><div class="sub">تسجيل غرامة</div>
-        </div>
-        <div class="act act-refund" onclick="openRefundModal()">
-          <span class="ico"><i class="fas fa-undo-alt"></i></span>
-          <div class="lbl">استرجاع</div><div class="sub">استرجاع تذكرة</div>
-        </div>
-        <div class="act act-payment" onclick="openTransModal('تسليم دفعه')">
-          <span class="ico"><i class="fas fa-hand-holding-usd"></i></span>
-          <div class="lbl">تسليم دفعه</div><div class="sub">تسديد دفعة</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head">
-        <div class="ttl"><i class="fas fa-list"></i> سجل المعاملات</div>
-        <span class="pill"><b id="txCount">0</b> معاملة</span>
-      </div>
+    <section class="panel"><div class="panel-head"><div><h3>سجل المعاملات</h3><p>الترتيب حسب التاريخ الفعلي للعملية، وليس وقت إدخالها</p></div><span class="count" id="txCount">0 عملية</span><button class="button small primary" onclick="openTransModal('اصدار تذكرة')">＋ إضافة عملية</button></div>
       <div class="filters">
-        <select id="fCompany" onchange="renderTx()"><option value="all">جميع الشركات</option></select>
-        <select id="fType" onchange="renderTx()">
-          <option value="all">جميع الأنواع</option>
-          <option value="اصدار تذكرة">تذكرة</option>
-          <option value="غرامة">غرامة</option>
-          <option value="استرجاع">استرجاع</option>
-          <option value="تسليم دفعه">تسليم دفعه</option>
-        </select>
-        <select id="fCurrency" onchange="renderTx()">
-          <option value="all">جميع العملات</option>
-          <option value="دينار ليبي">دينار ليبي</option>
-          <option value="دولار">دولار</option>
-          <option value="يورو">يورو</option>
-        </select>
-        <input type="text" id="fSearch" placeholder="🔍 بحث..." oninput="renderTx()">
+        <select class="control" id="fCompany" onchange="renderTransactions()"><option value="all">كل الشركات</option></select>
+        <select class="control" id="fType" onchange="renderTransactions()"><option value="all">كل العمليات</option><option>اصدار تذكرة</option><option>غرامة</option><option>استرجاع</option><option>تسليم دفعه</option></select>
+        <select class="control" id="fCurrency" onchange="renderTransactions()"><option value="all">كل العملات</option><option>دينار ليبي</option><option>دولار</option><option>يورو</option></select>
+        <select class="control" id="fOrder" onchange="renderTransactions()"><option value="desc">الأحدث تاريخًا أولًا</option><option value="asc">الأقدم تاريخًا أولًا</option></select>
+        <input class="control search" id="fSearch" placeholder="ابحث بالاسم أو المستند أو الوجهة" oninput="renderTransactions()">
       </div>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th><th>الشركة</th><th>المعاملة</th><th>العملة</th><th>الاسم</th>
-              <th>الوجهة</th><th>المستند</th><th>التاريخ</th><th>القيمة</th><th>ملاحظة</th><th>إجراءات</th>
-            </tr>
-          </thead>
-          <tbody id="txBody">
-            <tr><td colspan="11" style="text-align:center;padding:40px;color:#666;">لا توجد معاملات</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+      <div class="table-wrap"><table><thead><tr><th>#</th><th>التاريخ</th><th>الشركة</th><th>العملية</th><th>الاسم</th><th>الوجهة</th><th>المستند</th><th>القيمة</th><th>إجراءات</th></tr></thead><tbody id="txTable"></tbody></table></div>
+      <div class="transaction-cards" id="txCards"></div>
+    </section>
   </section>
 
-  <!-- PAGE 3 -->
-  <section class="page" id="page-print">
-    <div class="panel">
-      <div class="panel-head">
-        <div class="ttl"><i class="fas fa-print"></i> طباعة كشف حساب</div>
+  <section class="page" id="page-statement">
+    <section class="panel"><div class="panel-head"><div><h3>كشف الحساب</h3><p>الحركات مرتبة زمنيًا من الأقدم إلى الأحدث مع رصيد تراكمي</p></div></div>
+      <div class="statement-controls no-print">
+        <div class="field"><label for="printCompany">الشركة</label><select class="control" id="printCompany" onchange="renderStatement()"><option value="all">جميع الشركات</option></select></div>
+        <div class="field"><label for="printCurrency">العملة</label><select class="control" id="printCurrency" onchange="renderStatement()"><option value="all">جميع العملات</option><option>دينار ليبي</option><option>دولار</option><option>يورو</option></select></div>
+        <button class="button primary" onclick="window.print()">▧ طباعة الكشف</button>
       </div>
-      <div class="print-ctrl">
-        <div class="fg">
-          <label>اختر الشركة</label>
-          <select id="printCompany" onchange="previewPrint()"><option value="all">جميع الشركات</option></select>
-        </div>
-        <div class="fg">
-          <label>العملة</label>
-          <select id="printCurrency" onchange="previewPrint()">
-            <option value="all">جميع العملات</option>
-            <option value="دينار ليبي">دينار ليبي</option>
-            <option value="دولار">دولار</option>
-            <option value="يورو">يورو</option>
-          </select>
-        </div>
-        <button class="btn btn-green" onclick="doPrint()"><i class="fas fa-print"></i> طباعة</button>
-      </div>
-      <div class="print-prev" id="printPrev"></div>
-    </div>
+      <div class="statement" id="statement"></div>
+    </section>
   </section>
-
-  <!-- MODAL: شركة -->
-  <div class="modal" id="mCompany">
-    <div class="modal-box">
-      <button class="modal-close" onclick="closeM('mCompany')"><i class="fas fa-times"></i></button>
-      <h2><i class="fas fa-plus-circle"></i> إضافة شركة</h2>
-      <div class="fg"><label>اسم الشركة *</label><input id="mCoName" placeholder="أدخل اسم الشركة"></div>
-      <button class="m-submit" onclick="saveCo()"><i class="fas fa-save"></i> إضافة</button>
-    </div>
-  </div>
-
-  <!-- MODAL: معاملة -->
-  <div class="modal" id="mTrans">
-    <div class="modal-box">
-      <button class="modal-close" onclick="closeM('mTrans')"><i class="fas fa-times"></i></button>
-      <h2 id="mTransTitle"><i class="fas fa-ticket-alt"></i> معاملة</h2>
-      <div class="fg"><label>الشركة *</label><select id="mCompanySelect"></select></div>
-      <div class="fg"><label>العملة *</label>
-        <select id="mCurrency">
-          <option value="دينار ليبي">🇱🇾 دينار ليبي (LYD)</option>
-          <option value="دولار">🇺🇸 دولار ($)</option>
-          <option value="يورو">🇪🇺 يورو (€)</option>
-        </select>
-      </div>
-      <div class="fg"><label>الاسم *</label><input id="mName" placeholder="اسم المسافر"></div>
-      <div class="fg"><label>الوجهة *</label><input id="mDest" placeholder="المدينة / الدولة"></div>
-      <div class="fg"><label>المستند *</label><input id="mDoc" placeholder="رقم المستند"></div>
-      <div class="fg"><label>التاريخ *</label><input type="date" id="mDate"></div>
-      <div class="fg"><label>القيمة *</label><input type="number" id="mAmount" step="0.01" placeholder="0.00"></div>
-      <div class="fg"><label>ملاحظة</label><input id="mNote" placeholder="اختياري"></div>
-      <button class="m-submit" id="mTransSaveBtn" onclick="saveTrans()"><i class="fas fa-check"></i> تأكيد</button>
-    </div>
-  </div>
-
-  <!-- MODAL: استرجاع -->
-  <div class="modal" id="mRefund">
-    <div class="modal-box">
-      <button class="modal-close" onclick="closeM('mRefund')"><i class="fas fa-times"></i></button>
-      <h2><i class="fas fa-undo-alt"></i> استرجاع تذكرة</h2>
-      <div class="fg"><label>الشركة</label><input id="rCompany" disabled style="opacity:.7"></div>
-      <div class="fg"><label>التذكرة</label><div id="rTicketWrap"></div></div>
-      <div class="ref-sum">
-        <div class="r"><span class="l">💰 الأصلية:</span><span class="v orig" id="rOrig">0.00</span></div>
-        <div class="r"><span class="l">📥 الصافي:</span><span class="v net" id="rNet">0.00</span></div>
-        <div class="r"><span class="l">📌 الفرق:</span><span class="v diff" id="rDiff">0.00</span></div>
-      </div>
-      <div class="fg"><label>المبلغ الصافي *</label><input type="number" id="rAmount" step="0.01"></div>
-      <div class="fg"><label>ملاحظة</label><input id="rNote" placeholder="سبب الاسترجاع"></div>
-      <button class="m-submit blue" onclick="saveRefund()"><i class="fas fa-undo-alt"></i> تأكيد</button>
-    </div>
-  </div>
-
-  <button class="fab" id="fab" onclick="fabAction()"><i class="fas fa-plus"></i><span class="tip" id="fabTip">إضافة شركة</span></button>
-
+</main>
 </div>
+<nav class="mobile-nav" id="mobileNav"><button class="active" data-page="page-home"><span class="nav-icon">▦</span>الرئيسية</button><button data-page="page-transactions"><span class="nav-icon">▤</span>المعاملات</button><button data-page="page-statement"><span class="nav-icon">▧</span>الكشف</button></nav>
 
+<div class="modal" id="companyModal" onclick="backdropClose(event,'companyModal')"><div class="modal-box"><div class="modal-head"><h3>إضافة شركة</h3><button class="close" onclick="closeModal('companyModal')">×</button></div><div class="field"><label for="companyName">اسم الشركة</label><input class="control" id="companyName" maxlength="80" placeholder="اكتب اسم الشركة"></div><div class="modal-actions"><button class="button primary" onclick="saveCompany()">حفظ الشركة</button><button class="button" onclick="closeModal('companyModal')">إلغاء</button></div></div></div>
+<div class="modal" id="transactionModal" onclick="backdropClose(event,'transactionModal')"><div class="modal-box"><div class="modal-head"><h3 id="transactionTitle">معاملة جديدة</h3><button class="close" onclick="closeModal('transactionModal')">×</button></div>
+  <div class="form-grid">
+    <div class="field"><label for="tCompany">الشركة *</label><select class="control" id="tCompany"></select></div>
+    <div class="field"><label for="tType">نوع العملية *</label><select class="control" id="tType"><option value="اصدار تذكرة">إصدار تذكرة</option><option value="غرامة">غرامة</option><option value="تسليم دفعه">تسليم دفعة</option><option value="استرجاع">استرجاع</option></select></div>
+    <div class="field"><label for="tCurrency">العملة *</label><select class="control" id="tCurrency"><option>دينار ليبي</option><option>دولار</option><option>يورو</option></select></div>
+    <div class="field"><label for="tDate">تاريخ العملية *</label><input class="control" id="tDate" type="date" required></div>
+    <div class="field"><label for="tName">الاسم *</label><input class="control" id="tName" placeholder="اسم المسافر أو صاحب العملية"></div>
+    <div class="field"><label for="tAmount">القيمة *</label><input class="control" id="tAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+    <div class="field"><label for="tDestination">الوجهة</label><input class="control" id="tDestination" placeholder="المدينة أو الدولة"></div>
+    <div class="field"><label for="tDoc">رقم المستند</label><input class="control" id="tDoc" placeholder="رقم التذكرة أو المرجع"></div>
+    <div class="field full"><label for="tNote">ملاحظة</label><input class="control" id="tNote" placeholder="ملاحظة اختيارية"></div>
+  </div>
+  <div class="modal-actions"><button class="button primary" id="saveTransactionBtn" onclick="saveTransaction()">حفظ العملية</button><button class="button" onclick="closeModal('transactionModal')">إلغاء</button></div>
+</div></div>
+<div class="modal" id="refundModal" onclick="backdropClose(event,'refundModal')"><div class="modal-box"><div class="modal-head"><h3>استرجاع تذكرة</h3><button class="close" onclick="closeModal('refundModal')">×</button></div>
+  <div class="field"><label for="rTicket">التذكرة الأصلية *</label><select class="control" id="rTicket" onchange="updateRefundTicket()"></select></div>
+  <div class="form-grid"><div class="field"><label for="rDate">تاريخ الاسترجاع *</label><input class="control" id="rDate" type="date"></div><div class="field"><label for="rAmount">المبلغ المسترجع *</label><input class="control" id="rAmount" type="number" min="0.01" step="0.01" inputmode="decimal"></div><div class="field full"><label for="rNote">ملاحظة</label><input class="control" id="rNote" placeholder="سبب الاسترجاع (اختياري)"></div></div>
+  <div class="privacy-note" id="refundInfo"></div><div class="modal-actions" style="margin-top:14px"><button class="button primary" onclick="saveRefund()">تأكيد الاسترجاع</button><button class="button" onclick="closeModal('refundModal')">إلغاء</button></div>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-/* =========================================================
-   SEED DATA
-========================================================= */
 const SEED_COMPANIES = ['الهانوف','BAYTOCOM','مسار النماء','روضة الصفوة'];
-
 const SEED_TX = [
   /* الهانوف */
   {c:'الهانوف',t:'اصدار تذكرة',cur:'دينار ليبي',n:'WASAN',d:'Istanbul',doc:'1',date:'2026-08-05',amt:3561,note:''},
@@ -570,629 +206,48 @@ const SEED_TX = [
   {c:'روضة الصفوة',t:'اصدار تذكرة',cur:'دينار ليبي',n:'Ismael',d:'İstn',doc:'Medskay',date:'2026-11-10',amt:1090,note:''},
   {c:'روضة الصفوة',t:'اصدار تذكرة',cur:'دينار ليبي',n:'اسماعيل',d:'İst',doc:'00',date:'2026-11-14',amt:1285,note:''}
 ];
-
-/* =========================================================
-   STATE
-========================================================= */
-let companies = [];
-let transactions = [];
-let nextId = 1;
-let editId = null;
-let currentType = '';
-let refundId = null;
-const SEED_KEY = 'tarekpro_seeded_v2';
-const LS_CO = 'tarekpro_companies_v2';
-const LS_TX = 'tarekpro_transactions_v2';
-
-/* =========================================================
-   HELPERS
-========================================================= */
-const sym = c => c==='دينار ليبي'?'LYD':c==='دولار'?'$':c==='يورو'?'€':'';
-const flag = c => c==='دينار ليبي'?'🇱🇾':c==='دولار'?'🇺🇸':c==='يورو'?'🇪🇺':'';
-
-function toast(msg,type='success'){
-  const t=document.getElementById('toast');
-  t.textContent=msg;t.className='toast show '+type;
-  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3800);
-}
-
-/* =========================================================
-   STORAGE
-========================================================= */
-function load(){
-  const c=localStorage.getItem(LS_CO);
-  const t=localStorage.getItem(LS_TX);
-  if(c){try{companies=JSON.parse(c);}catch(e){companies=[];}}
-  if(t){try{transactions=JSON.parse(t);if(transactions.length)nextId=Math.max(...transactions.map(x=>x.id))+1;}catch(e){transactions=[];}}
-
-  if(companies.length===0 && !localStorage.getItem(SEED_KEY)){
-    companies=SEED_COMPANIES.map((name,i)=>({id:i+1,name}));
-    transactions=SEED_TX.map((t,i)=>({
-      id:i+1, company:t.c, type:t.t, currency:t.cur,
-      name:t.n, destination:t.d, doc:t.doc, date:t.date, amount:t.amt, note:t.note, refunded:false
-    }));
-    nextId=transactions.length+1;
-    save();localStorage.setItem(SEED_KEY,'1');
-  }
-  if(companies.length===0){
-    companies=[{id:Date.now(),name:'الخطوط الليبية'}];save();
-  }
-}
-function save(){
-  localStorage.setItem(LS_CO,JSON.stringify(companies));
-  localStorage.setItem(LS_TX,JSON.stringify(transactions));
-}
-
-/* =========================================================
-   NAV
-========================================================= */
-let currentPage='page-companies';
-document.querySelectorAll('.nav button').forEach(b=>{
-  b.onclick=function(){
-    document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));
-    this.classList.add('active');
-    currentPage=this.dataset.page;
-    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-    document.getElementById(currentPage).classList.add('active');
-    updateFab();
-    if(currentPage==='page-companies')renderCo();
-    if(currentPage==='page-transactions'){refreshAllSelects();renderTx();}
-    if(currentPage==='page-print'){fillPrintSelect();previewPrint();}
-  };
-});
-
-/* =========================================================
-   FAB
-========================================================= */
-const fab=document.getElementById('fab');
-const fabTip=document.getElementById('fabTip');
-
-function updateFab(){
-  if(currentPage==='page-companies'){fabTip.textContent='إضافة شركة';}
-  else if(currentPage==='page-transactions'){fabTip.textContent='معاملة جديدة';}
-  else{fabTip.textContent='طباعة الكشف';}
-}
-
-function fabAction(){
-  if(currentPage==='page-companies')openM('mCompany');
-  else if(currentPage==='page-transactions')openTransModal('اصدار تذكرة');
-  else doPrint();
-}
-
-/* =========================================================
-   MODAL
-========================================================= */
-function openM(id){document.getElementById(id).classList.add('active');}
-function closeM(id){document.getElementById(id).classList.remove('active');}
-document.querySelectorAll('.modal').forEach(m=>{
-  m.onclick=e=>{if(e.target===m)closeM(m.id);};
-});
-
-/* =========================================================
-   STATS
-========================================================= */
-function renderStats(){
-  const bar=document.getElementById('statsBar');
-  const debitByCur={},creditByCur={};
-  transactions.forEach(t=>{
-    if(!debitByCur[t.currency])debitByCur[t.currency]=0;
-    if(!creditByCur[t.currency])creditByCur[t.currency]=0;
-    if(t.type==='اصدار تذكرة'||t.type==='غرامة')debitByCur[t.currency]+=t.amount;
-    else creditByCur[t.currency]+=t.amount;
-  });
-  let html='';
-  const cards=[
-    {ico:'fa-building',cls:'s-gold',val:companies.length,lbl:'الشركات'},
-    {ico:'fa-receipt',cls:'s-blue',val:transactions.length,lbl:'المعاملات'},
-    {ico:'fa-ticket-alt',cls:'s-gold',val:transactions.filter(t=>t.type==='اصدار تذكرة').length,lbl:'التذاكر'},
-    {ico:'fa-undo-alt',cls:'s-red',val:transactions.filter(t=>t.type==='استرجاع').length,lbl:'الاسترجاعات'}
-  ];
-  cards.forEach(c=>{
-    html+=`<div class="stat ${c.cls}"><div class="ico"><i class="fas ${c.ico}"></i></div><div class="val">${c.val}</div><div class="lbl">${c.lbl}</div></div>`;
-  });
-  Object.keys(debitByCur).forEach(cur=>{
-    const bal=debitByCur[cur]-creditByCur[cur];
-    html+=`<div class="stat s-gold"><div class="ico"><i class="fas fa-coins"></i></div><div class="val" style="font-size:1rem">${sym(cur)}${Math.abs(bal).toFixed(0)}</div><div class="lbl">${bal>=0?'مدين':'دائن'} ${cur}</div></div>`;
-  });
-  bar.innerHTML=html;
-}
-
-/* =========================================================
-   COMPANIES
-========================================================= */
-function renderCo(){
-  renderStats();
-  const grid=document.getElementById('coGrid');
-  if(companies.length===0){
-    grid.innerHTML=`<div class="add-card" onclick="openM('mCompany')"><i class="fas fa-plus-circle"></i><span>إضافة شركة</span></div>`;
-    document.getElementById('coCount').textContent='0';
-    refreshAllSelects();
-    return;
-  }
-  let html='';
-  companies.forEach(co=>{
-    const tx=transactions.filter(t=>t.company===co.name);
-    let rows='';
-    ['دينار ليبي','دولار','يورو'].forEach(cur=>{
-      const ct=tx.filter(t=>t.currency===cur);
-      if(!ct.length)return;
-      const d=ct.filter(t=>t.type==='اصدار تذكرة'||t.type==='غرامة').reduce((s,t)=>s+t.amount,0);
-      const c=ct.filter(t=>t.type==='استرجاع'||t.type==='تسليم دفعه').reduce((s,t)=>s+t.amount,0);
-      const b=d-c;
-      rows+=`<div class="bal-row">
-        <span class="cur">${flag(cur)} ${cur}</span>
-        <span class="val">
-          <span class="d">${sym(cur)}${d.toFixed(0)}</span>
-          <span class="c">${sym(cur)}${c.toFixed(0)}</span>
-          <span class="b">${sym(cur)}${Math.abs(b).toFixed(0)}</span>
-        </span>
-      </div>`;
-    });
-    if(!rows)rows='<div class="empty-bal">لا توجد معاملات</div>';
-    html+=`<div class="co-card">
-      <div class="co-actions"><button class="del-b" onclick="delCo('${co.name.replace(/'/g,"\\'")}')"><i class="fas fa-times"></i></button></div>
-      <div class="co-top">
-        <div class="co-icon"><i class="fas fa-plane"></i></div>
-        <div><div class="co-name">${co.name}</div><div class="co-meta">${tx.length} معاملة</div></div>
-      </div>
-      <div class="bal-table">${rows}</div>
-    </div>`;
-  });
-  html+=`<div class="add-card" onclick="openM('mCompany')"><i class="fas fa-plus-circle"></i><span>إضافة شركة</span></div>`;
-  grid.innerHTML=html;
-  document.getElementById('coCount').textContent=companies.length;
-  refreshAllSelects();
-}
-
-function saveCo(){
-  const name=document.getElementById('mCoName').value.trim();
-  if(!name){toast('أدخل اسم الشركة','error');return;}
-  if(companies.some(c=>c.name===name)){toast('الشركة موجودة','error');return;}
-  companies.push({id:Date.now(),name});
-  save();renderCo();closeM('mCompany');
-  document.getElementById('mCoName').value='';
-  toast('✅ أضيفت '+name);
-}
-
-function delCo(name){
-  if(!confirm(`حذف "${name}" وكل معاملاتها؟`))return;
-  transactions=transactions.filter(t=>t.company!==name);
-  companies=companies.filter(c=>c.name!==name);
-  save();renderCo();renderTx();
-  toast('🗑️ حُذفت '+name,'error');
-}
-
-/* =========================================================
-   SELECT REFRESH (مهم: تحديث كل القوائم)
-========================================================= */
-function refreshAllSelects(){
-  // قائمة الشركات في نافذة المعاملة
-  const mc=document.getElementById('mCompanySelect');
-  if(mc){
-    const cur=mc.value;
-    mc.innerHTML='';
-    if(companies.length===0){
-      mc.innerHTML='<option value="">لا توجد شركات — أضف شركة أولاً</option>';
-    } else {
-      companies.forEach(c=>{
-        const o=document.createElement('option');
-        o.value=c.name;o.textContent=c.name;
-        mc.appendChild(o);
-      });
-      if(companies.some(c=>c.name===cur))mc.value=cur;
-    }
-  }
-  // قائمة فلتر الشركات
-  const fc=document.getElementById('fCompany');
-  if(fc){
-    const cur=fc.value;
-    fc.innerHTML='<option value="all">جميع الشركات</option>';
-    companies.forEach(c=>{
-      const o=document.createElement('option');
-      o.value=c.name;o.textContent=c.name;
-      fc.appendChild(o);
-    });
-    if(companies.some(c=>c.name===cur))fc.value=cur;
-  }
-  // قائمة طباعة الشركات
-  fillPrintSelect();
-}
-
-function fillPrintSelect(){
-  const sel=document.getElementById('printCompany');
-  if(!sel)return;
-  const cur=sel.value;
-  sel.innerHTML='<option value="all">جميع الشركات</option>';
-  companies.forEach(c=>{
-    const o=document.createElement('option');
-    o.value=c.name;o.textContent=c.name;
-    sel.appendChild(o);
-  });
-  if(companies.some(c=>c.name===cur))sel.value=cur;
-}
-
-/* =========================================================
-   TRANSACTIONS
-========================================================= */
-function openTransModal(type){
-  if(companies.length===0){
-    toast('أضف شركة أولاً','error');
-    openM('mCompany');
-    return;
-  }
-  currentType=type;editId=null;
-  const icons={'اصدار تذكرة':'fa-ticket-alt','غرامة':'fa-exclamation-triangle','تسليم دفعه':'fa-hand-holding-usd'};
-  document.getElementById('mTransTitle').innerHTML=`<i class="fas ${icons[type]||'fa-plus'}"></i> ${type}`;
-  refreshAllSelects(); // مهم جداً: تحديث القائمة أولاً
-  document.getElementById('mCompanySelect').selectedIndex=0;
-  document.getElementById('mCurrency').value='دينار ليبي';
-  document.getElementById('mName').value='';
-  document.getElementById('mDest').value='';
-  document.getElementById('mDoc').value='';
-  document.getElementById('mDate').value=new Date().toISOString().split('T')[0];
-  document.getElementById('mAmount').value='';
-  document.getElementById('mNote').value='';
-  const btn=document.getElementById('mTransSaveBtn');
-  btn.innerHTML='<i class="fas fa-check"></i> تأكيد';
-  btn.onclick=saveTrans;
-  openM('mTrans');
-}
-
-function saveTrans(){
-  const c=document.getElementById('mCompanySelect').value;
-  const cur=document.getElementById('mCurrency').value;
-  const n=document.getElementById('mName').value.trim();
-  const d=document.getElementById('mDest').value.trim();
-  const doc=document.getElementById('mDoc').value.trim();
-  const dt=document.getElementById('mDate').value;
-  const amt=parseFloat(document.getElementById('mAmount').value);
-  const note=document.getElementById('mNote').value.trim();
-  if(!c){toast('اختر الشركة','error');return;}
-  if(!n||!doc||!dt||isNaN(amt)||amt<=0){toast('أكمل الحقول الأساسية','error');return;}
-
-  if(editId){
-    const i=transactions.findIndex(t=>t.id===editId);
-    transactions[i]={...transactions[i],company:c,type:currentType,currency:cur,name:n,destination:d,doc,date:dt,amount:amt,note};
-    editId=null;
-    toast('✅ حُدثت المعاملة');
-  } else {
-    transactions.push({id:nextId++,company:c,type:currentType,currency:cur,name:n,destination:d,doc,date:dt,amount:amt,note,refunded:false});
-    toast('✅ أضيفت المعاملة');
-  }
-  save();renderTx();renderCo();closeM('mTrans');
-}
-
-function renderTx(){
-  const fc=document.getElementById('fCompany').value;
-  const ft=document.getElementById('fType').value;
-  const fcu=document.getElementById('fCurrency').value;
-  const s=document.getElementById('fSearch').value.toLowerCase();
-  let list=transactions.filter(t=>{
-    const m1=fc==='all'||t.company===fc;
-    const m2=ft==='all'||t.type===ft;
-    const m3=fcu==='all'||t.currency===fcu;
-    const m4=t.name.toLowerCase().includes(s)||t.destination.toLowerCase().includes(s)||t.doc.toLowerCase().includes(s)||t.company.toLowerCase().includes(s);
-    return m1&&m2&&m3&&m4;
-  }).sort((a,b)=>b.id-a.id);
-
-  const tb=document.getElementById('txBody');
-  if(!list.length){tb.innerHTML=`<tr><td colspan="11" style="text-align:center;padding:40px;color:#666;">لا توجد معاملات</td></tr>`;document.getElementById('txCount').textContent='0';return;}
-
-  let html='';
-  list.forEach((t,i)=>{
-    const bc=t.type==='اصدار تذكرة'?'b-issue':t.type==='غرامة'?'b-fine':t.type==='استرجاع'?'b-refund':'b-payment';
-    const sign=(t.type==='استرجاع'||t.type==='تسليم دفعه')?'-':'+';
-    const color=t.type==='اصدار تذكرة'?'var(--gold)':t.type==='غرامة'?'var(--red)':t.type==='استرجاع'?'var(--blue)':'var(--green)';
-    const rb=t.refunded?' 🔄':'';
-    const rbtn=(t.type==='اصدار تذكرة'&&!t.refunded)?`<button class="bsm br" onclick="openRefundModal(${t.id})"><i class="fas fa-undo-alt"></i></button>`:'';
-    html+=`<tr>
-      <td>${i+1}</td><td><strong>${t.company}</strong></td>
-      <td><span class="badge ${bc}">${t.type}${rb}</span></td>
-      <td><span class="cur-badge">${flag(t.currency)} ${t.currency}</span></td>
-      <td>${t.name}</td><td>${t.destination}</td><td>${t.doc}</td><td>${t.date}</td>
-      <td style="color:${color};font-weight:700">${sign}${sym(t.currency)}${t.amount.toFixed(2)}</td>
-      <td>${t.note||'-'}</td>
-      <td><div class="btns">
-        <button class="bsm be" onclick="editTx(${t.id})"><i class="fas fa-pen"></i></button>
-        <button class="bsm bd" onclick="delTx(${t.id})"><i class="fas fa-trash"></i></button>
-        ${rbtn}
-      </div></td>
-    </tr>`;
-  });
-  tb.innerHTML=html;
-  document.getElementById('txCount').textContent=list.length;
-}
-
-function editTx(id){
-  const t=transactions.find(x=>x.id===id);if(!t)return;
-  currentType=t.type;editId=id;
-  const icons={'اصدار تذكرة':'fa-ticket-alt','غرامة':'fa-exclamation-triangle','استرجاع':'fa-undo-alt','تسليم دفعه':'fa-hand-holding-usd'};
-  document.getElementById('mTransTitle').innerHTML=`<i class="fas ${icons[t.type]}"></i> تعديل: ${t.type}`;
-  refreshAllSelects();
-  document.getElementById('mCompanySelect').value=t.company;
-  document.getElementById('mCurrency').value=t.currency;
-  document.getElementById('mName').value=t.name;
-  document.getElementById('mDest').value=t.destination;
-  document.getElementById('mDoc').value=t.doc;
-  document.getElementById('mDate').value=t.date;
-  document.getElementById('mAmount').value=t.amount;
-  document.getElementById('mNote').value=t.note||'';
-  const btn=document.getElementById('mTransSaveBtn');
-  btn.innerHTML='<i class="fas fa-save"></i> تحديث';
-  btn.onclick=saveTrans;
-  openM('mTrans');
-}
-
-function delTx(id){
-  if(!confirm('حذف المعاملة؟'))return;
-  transactions=transactions.filter(t=>t.id!==id);
-  save();renderTx();renderCo();
-  toast('🗑️ حُذفت المعاملة','error');
-}
-
-/* =========================================================
-   REFUND
-========================================================= */
-function openRefundModal(tid){
-  const tickets=transactions.filter(t=>t.type==='اصدار تذكرة'&&!t.refunded);
-  if(!tickets.length){toast('لا توجد تذاكر قابلة للاسترجاع','error');return;}
-  const target=tid?transactions.find(t=>t.id===tid):tickets[0];
-  if(!target){toast('التذكرة غير موجودة','error');return;}
-  refundId=target.id;
-
-  const wrap=document.getElementById('rTicketWrap');
-  wrap.innerHTML='';
-  const sel=document.createElement('select');
-  sel.id='rTicketSelect';
-  sel.style.cssText='width:100%;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:13px;padding:12px 16px;color:#fff;font-size:.9rem;outline:none;font-family:Cairo,sans-serif;';
-  tickets.forEach(t=>{
-    const o=document.createElement('option');o.value=t.id;
-    o.textContent=`${t.doc} - ${t.name} (${sym(t.currency)}${t.amount})`;
-    if(t.id===refundId)o.selected=true;
-    sel.appendChild(o);
-  });
-  sel.onchange=function(){
-    const t=transactions.find(x=>x.id===parseInt(this.value));
-    if(t){refundId=t.id;updateRefundDisplay(t);}
-  };
-  wrap.appendChild(sel);
-
-  updateRefundDisplay(target);
-  document.getElementById('rNote').value='';
-  openM('mRefund');
-}
-
-function updateRefundDisplay(t){
-  document.getElementById('rCompany').value=t.company;
-  document.getElementById('rOrig').textContent=sym(t.currency)+t.amount.toFixed(2);
-  document.getElementById('rAmount').value=t.amount.toFixed(2);
-  document.getElementById('rNet').textContent=sym(t.currency)+t.amount.toFixed(2);
-  document.getElementById('rDiff').textContent=sym(t.currency)+'0.00';
-}
-
-document.getElementById('rAmount').addEventListener('input',function(){
-  const origText=document.getElementById('rOrig').textContent;
-  const orig=parseFloat(origText.replace(/[^\d.]/g,''))||0;
-  const v=parseFloat(this.value)||0;
-  const diff=Math.max(0,orig-v);
-  const s=origText.replace(/[\d.]/g,'');
-  document.getElementById('rNet').textContent=s+v.toFixed(2);
-  document.getElementById('rDiff').textContent=s+diff.toFixed(2);
-});
-
-function saveRefund(){
-  if(!refundId){toast('اختر تذكرة','error');return;}
-  const amt=parseFloat(document.getElementById('rAmount').value);
-  if(isNaN(amt)||amt<=0){toast('أدخل مبلغاً صحيحاً','error');return;}
-  const t=transactions.find(x=>x.id===refundId);
-  if(!t||t.refunded){toast('التذكرة غير متاحة','error');return;}
-  if(amt>t.amount){toast('المبلغ أكبر من قيمة التذكرة','error');return;}
-
-  transactions.push({
-    id:nextId++,company:t.company,type:'استرجاع',currency:t.currency,
-    name:t.name+' (استرجاع)',destination:t.destination,doc:t.doc+'-R',
-    date:new Date().toISOString().split('T')[0],amount:amt,
-    note:document.getElementById('rNote').value.trim()||`استرجاع ${t.doc} (صافي ${amt})`,
-    refunded:true,originalTicketId:t.id
-  });
-  t.refunded=true;
-  save();renderTx();renderCo();closeM('mRefund');
-  toast('✅ تم الاسترجاع');
-  refundId=null;
-}
-
-/* =========================================================
-   PRINT
-========================================================= */
-function previewPrint(){
-  const co=document.getElementById('printCompany').value;
-  const cur=document.getElementById('printCurrency').value;
-  let list=transactions;
-  if(co!=='all')list=list.filter(t=>t.company===co);
-  if(cur!=='all')list=list.filter(t=>t.currency===cur);
-
-  const prev=document.getElementById('printPrev');
-  if(!list.length){prev.innerHTML='<div style="text-align:center;padding:50px;color:#888;">لا توجد معاملات</div>';return;}
-
-  const sorted=[...list].sort((a,b)=>a.id-b.id);
-  const currencies=cur==='all'?['دينار ليبي','دولار','يورو']:[cur];
-  let sections='';
-
-  currencies.forEach(c=>{
-    const ct=sorted.filter(t=>t.currency===c);if(!ct.length)return;
-    let d=0,cr=0,rows='';
-    ct.forEach((t,i)=>{
-      const isD=t.type==='اصدار تذكرة'||t.type==='غرامة';
-      if(isD)d+=t.amount;else cr+=t.amount;
-      const b=t.type==='اصدار تذكرة'?'تذكرة':t.type==='غرامة'?'غرامة':t.type==='استرجاع'?'استرجاع':'تسليم دفعه';
-      rows+=`<tr>
-        <td>${i+1}</td><td>${t.company}</td><td>${b}</td><td>${t.name}</td>
-        <td>${t.destination}</td><td>${t.doc}</td><td>${t.date}</td>
-        <td style="color:${isD?'#d63031':'#00b894'};font-weight:700;">${isD?'+':'-'}${sym(c)}${t.amount.toFixed(2)}</td>
-        <td>${t.note||''}</td>
-      </tr>`;
-    });
-    const bal=d-cr;
-    sections+=`<div style="background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;border:1px solid #e0e0e0;">
-      <h3 style="color:#0a1628;border-bottom:3px solid #ffc93c;padding-bottom:7px;margin-bottom:12px;font-size:1.1rem;">${flag(c)} ${c} (${sym(c)})</h3>
-      <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.76rem;">
-        <thead><tr>
-          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">#</th>
-          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">الشركة</th>
-          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">المعاملة</th>
-          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">الاسم</th>
-          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">الوجهة</th>
-          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">المستند</th>
-          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">التاريخ</th>
-          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">القيمة</th>
-          <th style="background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;">ملاحظة</th>
-        </tr></thead><tbody>${rows}</tbody>
-      </table></div>
-      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;border-top:2px solid #eee;padding-top:10px;">
-        <span style="background:#f5f5f5;padding:6px 16px;border-radius:7px;color:#d63031;font-weight:700;">إجمالي المدين: ${sym(c)}${d.toFixed(2)}</span>
-        <span style="background:#f5f5f5;padding:6px 16px;border-radius:7px;color:#00b894;font-weight:700;">إجمالي الدائن: ${sym(c)}${cr.toFixed(2)}</span>
-        <span style="background:#0a1628;padding:6px 16px;border-radius:7px;color:#ffc93c;font-weight:700;">الرصيد: ${bal>=0?'مدين':'دائن'} ${sym(c)}${Math.abs(bal).toFixed(2)}</span>
-      </div>
-    </div>`;
-  });
-
-  prev.innerHTML=`<div style="background:#fff;padding:20px;border-radius:14px;color:#222;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
-      <h1 style="color:#0a1628;border-bottom:3px solid #ffc93c;padding-bottom:8px;font-size:1.5rem;">✈️ TAREK PRO — كشف حساب</h1>
-      <span style="color:#666;font-size:.85rem;">${new Date().toLocaleDateString('ar-EG')}</span>
-    </div>
-    ${sections}
-    <div style="margin-top:16px;color:#999;font-size:.75rem;border-top:1px solid #ddd;padding-top:10px;text-align:center;">
-      تم إنشاء هذا الكشف بواسطة TAREK PRO © ${new Date().getFullYear()}
-    </div>
-  </div>`;
-}
-
-function doPrint(){
-  const co=document.getElementById('printCompany').value;
-  const cur=document.getElementById('printCurrency').value;
-  let list=transactions;
-  if(co!=='all')list=list.filter(t=>t.company===co);
-  if(cur!=='all')list=list.filter(t=>t.currency===cur);
-  if(!list.length){toast('لا توجد بيانات للطباعة','error');return;}
-
-  const name='كشف_حساب_'+(co==='all'?'جميع_الشركات':co.replace(/\s+/g,'_'));
-  const w=window.open('','_blank','width=1100,height=900');
-  const sorted=[...list].sort((a,b)=>a.id-b.id);
-  const currencies=cur==='all'?['دينار ليبي','دولار','يورو']:[cur];
-  let sections='';
-
-  currencies.forEach(c=>{
-    const ct=sorted.filter(t=>t.currency===c);if(!ct.length)return;
-    let d=0,cr=0,rows='';
-    ct.forEach((t,i)=>{
-      const isD=t.type==='اصدار تذكرة'||t.type==='غرامة';
-      if(isD)d+=t.amount;else cr+=t.amount;
-      const b=t.type==='اصدار تذكرة'?'تذكرة':t.type==='غرامة'?'غرامة':t.type==='استرجاع'?'استرجاع':'تسليم دفعه';
-      rows+=`<tr>
-        <td>${i+1}</td><td>${t.company}</td><td>${b}</td><td>${t.name}</td>
-        <td>${t.destination}</td><td>${t.doc}</td><td>${t.date}</td>
-        <td style="color:${isD?'#d63031':'#00b894'};font-weight:700;">${isD?'+':'-'}${sym(c)}${t.amount.toFixed(2)}</td>
-        <td>${t.note||''}</td>
-      </tr>`;
-    });
-    const bal=d-cr;
-    sections+=`<div class="sec">
-      <h3>${flag(c)} ${c} (${sym(c)})</h3>
-      <table><thead><tr>
-        <th>#</th><th>الشركة</th><th>المعاملة</th><th>الاسم</th><th>الوجهة</th><th>المستند</th><th>التاريخ</th><th>القيمة</th><th>ملاحظة</th>
-      </tr></thead><tbody>${rows}</tbody></table>
-      <div class="footer-sum">
-        <span class="s-d">إجمالي المدين: ${sym(c)}${d.toFixed(2)}</span>
-        <span class="s-c">إجمالي الدائن: ${sym(c)}${cr.toFixed(2)}</span>
-        <span class="s-b">الرصيد: ${bal>=0?'مدين':'دائن'} ${sym(c)}${Math.abs(bal).toFixed(2)}</span>
-      </div>
-    </div>`;
-  });
-
-  w.document.write(`<html dir="rtl"><head><title>${name}</title><style>
-    body{font-family:'Cairo',Arial,sans-serif;padding:20px;background:#fff;color:#222;}
-    h1{color:#0a1628;border-bottom:3px solid #ffc93c;padding-bottom:8px;font-size:1.5rem;}
-    .head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;}
-    .date{color:#666;font-size:.85rem;}
-    .sec{margin-bottom:20px;}
-    .sec h3{color:#0a1628;border-bottom:2px solid #ffc93c;padding-bottom:6px;margin-bottom:10px;font-size:1.1rem;}
-    table{width:100%;border-collapse:collapse;font-size:.78rem;}
-    th{background:#f7f7f7;padding:8px;text-align:right;border-bottom:2px solid #ddd;}
-    td{padding:7px 8px;border-bottom:1px solid #eee;}
-    .footer-sum{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;border-top:2px solid #eee;padding-top:10px;}
-    .s-d{color:#d63031;font-weight:700;background:#f5f5f5;padding:6px 16px;border-radius:7px;}
-    .s-c{color:#00b894;font-weight:700;background:#f5f5f5;padding:6px 16px;border-radius:7px;}
-    .s-b{color:#ffc93c;background:#0a1628;padding:6px 16px;border-radius:7px;font-weight:700;}
-    .foot{margin-top:20px;color:#999;font-size:.75rem;border-top:1px solid #ddd;padding-top:10px;text-align:center;}
-    @media print{body{padding:10px;}}
-  </style></head><body>
-    <div class="head"><h1>✈️ TAREK PRO — كشف حساب</h1><span class="date">${new Date().toLocaleDateString('ar-EG')}</span></div>
-    ${sections}
-    <div class="foot">تم إنشاء هذا الكشف بواسطة TAREK PRO © ${new Date().getFullYear()}</div>
-    <script>window.onload=function(){window.print();}<\/script>
-  </body></html>`);
-  w.document.close();
-  toast('📄 فُتح الكشف للطباعة');
-}
-
-/* =========================================================
-   IMPORT / EXPORT
-========================================================= */
-function exportData(){
-  const data={companies,transactions};
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');
-  a.href=url;a.download='tarek_backup_'+new Date().toISOString().split('T')[0]+'.json';
-  a.click();URL.revokeObjectURL(url);
-  toast('📥 صُدّرت البيانات');
-}
-
-function importData(e){
-  const file=e.target.files[0];if(!file)return;
-  const r=new FileReader();
-  r.onload=function(){
-    try{
-      const d=JSON.parse(r.result);
-      if(d.companies&&d.transactions){
-        if(!confirm('استبدال البيانات الحالية؟'))return;
-        companies=d.companies;transactions=d.transactions;
-        nextId=transactions.length?Math.max(...transactions.map(x=>x.id))+1:1;
-        save();renderCo();refreshAllSelects();renderTx();previewPrint();
-        toast('✅ استُوردت البيانات');
-      } else toast('ملف غير صالح','error');
-    } catch(err){toast('خطأ في الملف','error');}
-  };
-  r.readAsText(file);
-  e.target.value='';
-}
-
-/* =========================================================
-   KEYBOARD SHORTCUTS
-========================================================= */
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){document.querySelectorAll('.modal.active').forEach(m=>closeM(m.id));}
-  if(e.altKey){
-    if(e.key==='1'){document.querySelector('[data-page="page-companies"]').click();e.preventDefault();}
-    if(e.key==='2'){document.querySelector('[data-page="page-transactions"]').click();e.preventDefault();}
-    if(e.key==='3'){document.querySelector('[data-page="page-print"]').click();e.preventDefault();}
-    if(e.key==='n'){e.preventDefault();fabAction();}
-  }
-});
-
-/* =========================================================
-   INIT — تهيئة مضمونة
-========================================================= */
-(function init(){
-  load();           // 1. تحميل البيانات
-  renderCo();       // 2. رسم الشركات + تحديث القوائم
-  refreshAllSelects(); // 3. تأكيد تحديث كل القوائم
-  renderTx();       // 4. رسم المعاملات
-  previewPrint();   // 5. معاينة الطباعة
-  updateFab();      // 6. تحديث الزر العائم
-  console.log('✅ TAREK PRO initialized', {companies:companies.length, transactions:transactions.length});
-})();
+const STORAGE_COMPANIES='tarekpro_companies_v2';
+const STORAGE_TRANSACTIONS='tarekpro_transactions_v2';
+const STORAGE_SEEDED='tarekpro_seeded_v2';
+const currencies=['دينار ليبي','دولار','يورو'];
+const state={companies:[],transactions:[],nextId:1,editId:null,currentPage:'page-home'};
+const $=id=>document.getElementById(id);
+const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const symbol=cur=>cur==='دينار ليبي'?'د.ل':cur==='دولار'?'$':cur==='يورو'?'€':'';
+const fmt=n=>Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const isoToday=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const typeLabel=t=>t==='اصدار تذكرة'?'تذكرة':t==='غرامة'?'غرامة':t==='استرجاع'?'استرجاع':'تسليم دفعة';
+const typeClass=t=>t==='اصدار تذكرة'?'type-ticket':t==='غرامة'?'type-fine':t==='استرجاع'?'type-refund':'type-payment';
+const isDebit=t=>t.type==='اصدار تذكرة'||t.type==='غرامة';
+function toast(message,error=false){const el=$('toast');el.textContent=message;el.className='toast show'+(error?' error':'');clearTimeout(el.timer);el.timer=setTimeout(()=>el.classList.remove('show'),3000)}
+function loadData(){try{state.companies=JSON.parse(localStorage.getItem(STORAGE_COMPANIES)||'[]');state.transactions=JSON.parse(localStorage.getItem(STORAGE_TRANSACTIONS)||'[]');if(!Array.isArray(state.companies))state.companies=[];if(!Array.isArray(state.transactions))state.transactions=[]}catch{state.companies=[];state.transactions=[]}if(!state.companies.length&&!localStorage.getItem(STORAGE_SEEDED)){state.companies=SEED_COMPANIES.map((name,i)=>({id:i+1,name}));state.transactions=SEED_TX.map((t,i)=>({id:i+1,company:t.c,type:t.t,currency:t.cur,name:t.n,destination:t.d,doc:t.doc,date:t.date,amount:Number(t.amt),note:t.note||'',refunded:false}));localStorage.setItem(STORAGE_SEEDED,'1')}state.nextId=state.transactions.reduce((m,t)=>Math.max(m,Number(t.id)||0),0)+1;saveData()}
+function saveData(){try{localStorage.setItem(STORAGE_COMPANIES,JSON.stringify(state.companies));localStorage.setItem(STORAGE_TRANSACTIONS,JSON.stringify(state.transactions))}catch(e){toast('تعذر الحفظ — صدّر نسخة احتياطية واحذف بعض بيانات المتصفح','error')}}
+function byDate(list,order='asc'){return [...list].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))*(order==='desc'?-1:1)||(Number(a.id)-Number(b.id))*(order==='desc'?-1:1))}
+function showPage(page){state.currentPage=page;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===page));document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const titles={'page-home':['لوحة التحكم','ملخص حسابات الشركات وحركة المعاملات'],'page-transactions':['سجل المعاملات','استعرض وعدّل العمليات مرتبة حسب التاريخ الفعلي'],'page-statement':['كشف الحساب','حركة الحساب والرصيد التراكمي حسب تاريخ كل عملية']};$('pageTitle').textContent=titles[page][0];$('pageSubtitle').textContent=titles[page][1];if(page==='page-home')renderHome();if(page==='page-transactions'){fillSelects();renderTransactions()}if(page==='page-statement'){fillSelects();renderStatement()}window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function openModal(id){$(id).classList.add('open')}function closeModal(id){$(id).classList.remove('open')}function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
+function renderHome(){renderStats();renderCompanies()}
+function renderStats(){const n=state.transactions.length,tickets=state.transactions.filter(t=>t.type==='اصدار تذكرة').length,fines=state.transactions.filter(t=>t.type==='غرامة').length;const metrics=[['عدد الشركات',state.companies.length,'شركة','▧'],['إجمالي العمليات',n,'عملية مسجلة','▤'],['التذاكر',tickets,'تذكرة صادرة','▣'],['الغرامات',fines,'غرامة مسجلة','!']];$('stats').innerHTML=metrics.map(([label,value,foot,icon])=>`<div class="stat"><div class="stat-head"><span>${label}</span><span class="stat-icon">${icon}</span></div><div class="stat-value">${value}</div><div class="stat-foot">${foot}</div></div>`).join('')}
+function renderCompanies(){const grid=$('companyGrid');$('companyCount').textContent=`${state.companies.length} شركة`;if(!state.companies.length){grid.innerHTML='<div class="empty">لا توجد شركات بعد. أضف شركة للبدء.</div>';return}grid.innerHTML=state.companies.map(co=>{const tx=state.transactions.filter(t=>t.company===co.name);const balances=currencies.map(cur=>{const rel=tx.filter(t=>t.currency===cur);if(!rel.length)return'';const debit=rel.filter(isDebit).reduce((s,t)=>s+Number(t.amount),0);const credit=rel.filter(t=>!isDebit(t)).reduce((s,t)=>s+Number(t.amount),0);const bal=debit-credit;return `<div class="balance-row"><span>${esc(cur)} · مدين ${fmt(debit)} / دائن ${fmt(credit)}</span><strong>${bal<0?'دائن':'مدين'} ${symbol(cur)}${fmt(Math.abs(bal))}</strong></div>`}).filter(Boolean).join('')||'<div class="balance-row"><span>لا توجد حركات مالية مسجلة</span></div>';return `<article class="co-card"><div class="co-top"><span class="co-icon">✈</span><div><div class="co-name">${esc(co.name)}</div><div class="co-meta">${tx.length} عملية</div></div><div class="co-actions"><button class="mini-icon" title="حذف الشركة ومعاملاتها" aria-label="حذف الشركة" onclick="deleteCompany(${Number(co.id)})">×</button></div></div><div class="balance-list">${balances}</div></article>`}).join('')}
+function openCompanyModal(){$('companyName').value='';openModal('companyModal');setTimeout(()=>$('companyName').focus(),80)}
+function saveCompany(){const name=$('companyName').value.trim();if(!name)return toast('اكتب اسم الشركة أولًا',true);if(state.companies.some(c=>c.name.toLocaleLowerCase()===name.toLocaleLowerCase()))return toast('هذه الشركة موجودة بالفعل',true);state.companies.push({id:Date.now(),name});saveData();closeModal('companyModal');renderHome();fillSelects();toast('تمت إضافة الشركة')}
+function deleteCompany(id){const co=state.companies.find(c=>Number(c.id)===Number(id));if(!co)return;const count=state.transactions.filter(t=>t.company===co.name).length;if(!confirm(`حذف «${co.name}» وكل عملياتها (${count})؟ لا يمكن التراجع عن هذا الحذف.`))return;state.companies=state.companies.filter(c=>Number(c.id)!==Number(id));state.transactions=state.transactions.filter(t=>t.company!==co.name);saveData();renderHome();fillSelects();renderTransactions();renderStatement();toast('تم حذف الشركة ومعاملاتها')}
+function fillSelects(){const opts=state.companies.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');const f=$('fCompany'),p=$('printCompany'),tc=$('tCompany');const keepF=f.value,keepP=p.value,keepTc=tc.value;f.innerHTML='<option value="all">كل الشركات</option>'+opts;p.innerHTML='<option value="all">جميع الشركات</option>'+opts;tc.innerHTML=opts||'<option value="">أضف شركة أولًا</option>';if([...f.options].some(o=>o.value===keepF))f.value=keepF;if([...p.options].some(o=>o.value===keepP))p.value=keepP;if([...tc.options].some(o=>o.value===keepTc))tc.value=keepTc}
+function openTransModal(type){if(!state.companies.length){toast('أضف شركة قبل تسجيل العمليات',true);openCompanyModal();return}state.editId=null;$('transactionTitle').textContent=`${typeLabel(type)} جديدة`;fillSelects();$('tType').value=type;$('tCurrency').value='دينار ليبي';$('tDate').value=isoToday();['tName','tDestination','tDoc','tNote','tAmount'].forEach(id=>$(id).value='');$('saveTransactionBtn').textContent='حفظ العملية';openModal('transactionModal')}
+function editTransaction(id){const t=state.transactions.find(x=>Number(x.id)===Number(id));if(!t)return;state.editId=Number(id);fillSelects();$('transactionTitle').textContent=`تعديل ${typeLabel(t.type)}`;$('tCompany').value=t.company;$('tType').value=t.type;$('tCurrency').value=t.currency;$('tDate').value=t.date;$('tName').value=t.name||'';$('tDestination').value=t.destination||'';$('tDoc').value=t.doc||'';$('tAmount').value=t.amount;$('tNote').value=t.note||'';$('saveTransactionBtn').textContent='حفظ التعديلات';openModal('transactionModal')}
+function saveTransaction(){const company=$('tCompany').value,type=$('tType').value,currency=$('tCurrency').value,date=$('tDate').value,name=$('tName').value.trim(),amount=Number($('tAmount').value);if(!company||!date||!name||!Number.isFinite(amount)||amount<=0)return toast('أكمل الشركة والاسم والتاريخ والمبلغ بشكل صحيح',true);const record={company,type,currency,date,name,destination:$('tDestination').value.trim(),doc:$('tDoc').value.trim(),amount,note:$('tNote').value.trim()};if(state.editId){const idx=state.transactions.findIndex(t=>Number(t.id)===state.editId);if(idx<0)return toast('لم نعثر على العملية المطلوب تعديلها',true);state.transactions[idx]={...state.transactions[idx],...record};toast('تم تحديث العملية')}else{state.transactions.push({id:state.nextId++,...record,refunded:false});toast('تم حفظ العملية بتاريخها المحدد')}saveData();closeModal('transactionModal');renderHome();renderTransactions();renderStatement()}
+function transactionActions(t){return `<div class="row-actions"><button class="button small" onclick="editTransaction(${Number(t.id)})" title="تعديل">تعديل</button>${t.type==='اصدار تذكرة'&&!t.refunded?`<button class="button small" onclick="openRefundModal(${Number(t.id)})" title="استرجاع">استرجاع</button>`:''}<button class="button small danger" onclick="deleteTransaction(${Number(t.id)})" title="حذف">حذف</button></div>`}
+function deleteTransaction(id){if(!confirm('حذف هذه العملية؟'))return;const t=state.transactions.find(x=>Number(x.id)===Number(id));state.transactions=state.transactions.filter(x=>Number(x.id)!==Number(id));if(t?.type==='استرجاع'&&t.originalTicketId){const original=state.transactions.find(x=>Number(x.id)===Number(t.originalTicketId));if(original)original.refunded=false}saveData();renderHome();renderTransactions();renderStatement();toast('تم حذف العملية')}
+function filteredTransactions(){const company=$('fCompany').value,type=$('fType').value,currency=$('fCurrency').value,query=$('fSearch').value.trim().toLocaleLowerCase();return byDate(state.transactions.filter(t=>(company==='all'||t.company===company)&&(type==='all'||t.type===type)&&(currency==='all'||t.currency===currency)&&(!query||[t.company,t.name,t.destination,t.doc,t.note].some(v=>String(v||'').toLocaleLowerCase().includes(query)))),$('fOrder').value)}
+function renderTransactions(){if(!$('txTable'))return;const list=filteredTransactions();$('txCount').textContent=`${list.length} عملية`;if(!list.length){$('txTable').innerHTML='<tr><td colspan="9" class="empty-row">لا توجد عمليات مطابقة للفلاتر.</td></tr>';$('txCards').innerHTML='<div class="empty">لا توجد عمليات مطابقة للفلاتر.</div>';return}const rows=list.map((t,i)=>`<tr><td>${i+1}</td><td class="date-cell">${esc(t.date)}</td><td>${esc(t.company)}</td><td><span class="type-pill ${typeClass(t.type)}">${typeLabel(t.type)}${t.refunded?' · مسترجعة':''}</span></td><td>${esc(t.name)}</td><td>${esc(t.destination||'—')}</td><td>${esc(t.doc||'—')}</td><td><span class="money ${isDebit(t)?'debit':'credit'}">${isDebit(t)?'+':'−'}${symbol(t.currency)} ${fmt(t.amount)}</span></td><td>${transactionActions(t)}</td></tr>`).join('');$('txTable').innerHTML=rows;$('txCards').innerHTML=list.map(t=>`<article class="tx-card"><div class="tx-card-top"><div><div class="tx-card-name">${esc(t.name)} <span class="type-pill ${typeClass(t.type)}">${typeLabel(t.type)}</span></div><div class="tx-card-company">${esc(t.company)}</div></div><span class="date-cell">${esc(t.date)}</span></div><div class="tx-card-mid"><span>الوجهة: ${esc(t.destination||'—')}</span><span>المستند: ${esc(t.doc||'—')}</span><span>${esc(t.currency)}</span></div><div class="tx-card-bottom"><span class="money ${isDebit(t)?'debit':'credit'}">${isDebit(t)?'+':'−'}${symbol(t.currency)} ${fmt(t.amount)}</span>${transactionActions(t)}</div></article>`).join('')}
+function openRefundModal(ticketId){const tickets=state.transactions.filter(t=>t.type==='اصدار تذكرة'&&!t.refunded);if(!tickets.length)return toast('لا توجد تذاكر متاحة للاسترجاع',true);$('rTicket').innerHTML=tickets.map(t=>`<option value="${Number(t.id)}">${esc(t.company)} — ${esc(t.name)} — ${esc(t.doc||'بلا مستند')} — ${symbol(t.currency)} ${fmt(t.amount)}</option>`).join('');$('rTicket').value=ticketId&&tickets.some(t=>Number(t.id)===Number(ticketId))?String(ticketId):String(tickets[0].id);$('rDate').value=isoToday();$('rNote').value='';updateRefundTicket();openModal('refundModal')}
+function updateRefundTicket(){const t=state.transactions.find(x=>Number(x.id)===Number($('rTicket').value));if(!t)return;$('rAmount').value=Number(t.amount).toFixed(2);$('rAmount').max=Number(t.amount);$('refundInfo').textContent=`${t.company} · ${t.name} · القيمة الأصلية ${symbol(t.currency)} ${fmt(t.amount)}. اختر تاريخ الاسترجاع يدويًا ليُسجّل في موضعه الزمني.`}
+function saveRefund(){const t=state.transactions.find(x=>Number(x.id)===Number($('rTicket').value));const amount=Number($('rAmount').value),date=$('rDate').value;if(!t||t.refunded)return toast('التذكرة غير متاحة للاسترجاع',true);if(!date||!Number.isFinite(amount)||amount<=0||amount>Number(t.amount))return toast('تحقق من تاريخ ومبلغ الاسترجاع (لا يتجاوز قيمة التذكرة)',true);const refund={id:state.nextId++,company:t.company,type:'استرجاع',currency:t.currency,name:`${t.name} (استرجاع)`,destination:t.destination||'',doc:`${t.doc||''}-R`,date,amount,note:$('rNote').value.trim()||`استرجاع ${t.doc||'التذكرة'} (صافي ${amount})`,refunded:true,originalTicketId:t.id};state.transactions.push(refund);t.refunded=true;saveData();closeModal('refundModal');renderHome();renderTransactions();renderStatement();toast('تم تسجيل الاسترجاع بتاريخ العملية المحدد')}
+function renderStatement(){if(!$('statement'))return;const company=$('printCompany').value,currency=$('printCurrency').value;const list=byDate(state.transactions.filter(t=>(company==='all'||t.company===company)&&(currency==='all'||t.currency===currency)),'asc');const label=company==='all'?'جميع الشركات':company;const title=`كشف حساب — ${esc(label)}`;if(!list.length){$('statement').innerHTML=`<div class="statement-title"><h3>${title}</h3><span>${new Date().toLocaleDateString('ar-LY')}</span></div><div class="empty">لا توجد حركات لهذا الاختيار.</div>`;return}const curList=currency==='all'?currencies:[currency];let grand='';for(const cur of curList){const tx=list.filter(t=>t.currency===cur);if(!tx.length)continue;let debit=0,credit=0,running=0;const body=tx.map((t,i)=>{if(isDebit(t)){debit+=Number(t.amount);running+=Number(t.amount)}else{credit+=Number(t.amount);running-=Number(t.amount)}return `<tr><td>${i+1}</td><td class="date-cell">${esc(t.date)}</td><td>${esc(t.company)}</td><td><span class="type-pill ${typeClass(t.type)}">${typeLabel(t.type)}</span></td><td>${esc(t.name)}</td><td>${esc(t.doc||'—')}</td><td><span class="money ${isDebit(t)?'debit':'credit'}">${isDebit(t)?'+':'−'}${symbol(cur)} ${fmt(t.amount)}</span></td><td><strong>${running<0?'دائن':'مدين'} ${symbol(cur)} ${fmt(Math.abs(running))}</strong></td></tr>`}).join('');const bal=debit-credit;grand+=`<div class="balance-strip"><span class="balance-chip">العملة: <strong>${esc(cur)}</strong></span><span class="balance-chip">إجمالي المدين: <strong>${symbol(cur)} ${fmt(debit)}</strong></span><span class="balance-chip">إجمالي الدائن: <strong>${symbol(cur)} ${fmt(credit)}</strong></span><span class="balance-chip">الرصيد الختامي: <strong>${bal<0?'دائن':'مدين'} ${symbol(cur)} ${fmt(Math.abs(bal))}</strong></span></div><div class="table-wrap" style="margin-bottom:20px"><table><thead><tr><th>#</th><th>التاريخ</th><th>الشركة</th><th>العملية</th><th>الاسم</th><th>المستند</th><th>المبلغ</th><th>الرصيد بعد العملية</th></tr></thead><tbody>${body}</tbody></table></div>`} $('statement').innerHTML=`<div class="statement-title"><h3>${title}</h3><span>مرتب من الأقدم إلى الأحدث · ${list.length} عملية</span></div>${grand}<div class="privacy-note">الرصيد التراكمي محسوب بترتيب التاريخ: التذاكر والغرامات مدينة، والاسترجاعات والدفعات دائنة.</div>`}
+function exportData(){const payload={format:'tarek-pro-backup',version:2,exportedAt:new Date().toISOString(),companies:state.companies,transactions:state.transactions};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=`tarek-pro-backup-${isoToday()}.json`;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),1000);toast('تم تنزيل نسخة البيانات الاحتياطية')}
+function importData(event){const file=event.target.files?.[0];event.target.value='';if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data.companies)||!Array.isArray(data.transactions))throw new Error('format');const companies=data.companies.map((c,i)=>({id:Number(c.id)||Date.now()+i,name:String(c.name||'').trim()})).filter(c=>c.name);if(!companies.length&&data.transactions.length)throw new Error('companies');const names=new Set(companies.map(c=>c.name));const allowed=['اصدار تذكرة','غرامة','استرجاع','تسليم دفعه'];const transactions=data.transactions.map((t,i)=>{const amount=Number(t.amount??t.amt);const company=String(t.company??t.c??'');const date=String(t.date||'');const type=String(t.type??t.t??'');if(!names.has(company)||!allowed.includes(type)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(amount)||amount<0)throw new Error('transaction');return{id:Number(t.id)||i+1,company,type,currency:currencies.includes(t.currency??t.cur)?(t.currency??t.cur):'دينار ليبي',name:String(t.name??t.n??''),destination:String(t.destination??t.d??''),doc:String(t.doc??''),date,amount,note:String(t.note||''),refunded:Boolean(t.refunded),...(t.originalTicketId?{originalTicketId:Number(t.originalTicketId)}:{})}});if(!confirm(`استبدال البيانات الحالية بـ ${companies.length} شركة و${transactions.length} عملية من الملف «${file.name}»؟ يُنصح بتصدير نسخة من بياناتك الحالية أولًا.`))return;state.companies=companies;state.transactions=transactions;state.nextId=transactions.reduce((m,t)=>Math.max(m,t.id),0)+1;localStorage.setItem(STORAGE_SEEDED,'1');saveData();fillSelects();renderHome();renderTransactions();renderStatement();toast('اكتمل استيراد البيانات بنجاح')}catch(e){toast('الملف غير صالح أو يحتوي على بيانات غير مكتملة',true)}};reader.readAsText(file)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>closeModal(m.id));if(e.key==='Enter'&&$('companyModal').classList.contains('open')&&document.activeElement===$('companyName'))saveCompany()});
+loadData();fillSelects();renderHome();renderTransactions();renderStatement();
 </script>
 </body>
 </html>
